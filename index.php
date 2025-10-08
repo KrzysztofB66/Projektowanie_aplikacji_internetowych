@@ -1,17 +1,34 @@
+<?php include 'db.php'; ?>
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Moja Strona</title>
+    <title>Portal o grach</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body class="bg-dark text-light">
 
 <div class="container mt-5">
-    <h1 class="text-center text-primary mb-4">Witaj</h1>
-    <div class="text-center">
-        <a href="login.php" class="btn btn-primary">Zaloguj się</a>
-        <a href="register.php" class="btn btn-success">Zarejestruj się</a>
+    <h1 class="text-center mb-4 text-info">🎮 Portal o grach</h1>
+    <div class="row">
+        <?php
+        $sql = "SELECT * FROM games";
+        $result = $conn->query($sql);
+        while ($row = $result->fetch_assoc()) {
+            echo "
+            <div class='col-md-4 mb-4'>
+                <div class='card bg-secondary text-light'>
+                    <img src='{$row['image']}' class='card-img-top' alt='{$row['title']}'>
+                    <div class='card-body'>
+                        <h5 class='card-title'>{$row['title']}</h5>
+                        <p class='card-text'>".substr($row['description'], 0, 100)."...</p>
+                        <a href='game.php?id={$row['id']}' class='btn btn-primary'>Zobacz więcej</a>
+                    </div>
+                </div>
+            </div>
+            ";
+        }
+        ?>
     </div>
 </div>
 
