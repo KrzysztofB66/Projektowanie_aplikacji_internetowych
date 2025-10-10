@@ -1,3 +1,4 @@
+<?php include 'includes/header.php'; ?>
 <?php include 'db.php'; ?>
 <!DOCTYPE html>
 <html lang="pl">
