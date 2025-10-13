@@ -10,7 +10,7 @@
 <body class="bg-dark text-light">
 
 <div class="container mt-5">
-    <h1 class="text-center mb-4 text-info">🎮 Portal o grach</h1>
+    <h1 class="text-center mb-4 text-info">Portal o grach</h1>
     <div class="row">
         <?php
         $sql = "SELECT * FROM games";

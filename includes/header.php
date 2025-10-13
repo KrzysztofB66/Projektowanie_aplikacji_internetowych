@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
   <div class="container">
-    <a class="navbar-brand text-info fw-bold" href="index.php">🎮 Portal o grach</a>
+    <a class="navbar-brand text-info fw-bold" href="index.php">Portal o grach</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -19,7 +19,7 @@ if (session_status() === PHP_SESSION_NONE) {
       <ul class="navbar-nav">
         <?php if (isset($_SESSION['user_id'])): ?>
           <li class="nav-item">
-            <span class="navbar-text me-3 text-info">👤 <?= htmlspecialchars($_SESSION['username']) ?></span>
+            <span class="navbar-text me-3 text-info"><?= htmlspecialchars($_SESSION['username']) ?></span>
           </li>
 
           <?php if ($_SESSION['role'] === 'admin'): ?>

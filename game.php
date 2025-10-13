@@ -2,13 +2,13 @@
 <?php
 include 'db.php';
 
-// --- [1] Sprawdzenie ID gry ---
+// Sprawdzenie ID gry 
 if (!isset($_GET['id'])) {
     die("Nie podano ID gry!");
 }
 $game_id = (int)$_GET['id'];
 
-// --- [2] Pobranie danych gry z bazy ---
+// Pobranie danych gry z bazy 
 $stmt = $conn->prepare("SELECT * FROM games WHERE id = ?");
 $stmt->bind_param("i", $game_id);
 $stmt->execute();
@@ -18,7 +18,7 @@ if (!$game) {
     die("Nie znaleziono gry o podanym ID.");
 }
 
-// --- [3] Dodanie komentarza (jeśli użytkownik zalogowany) ---
+// Dodanie komentarza jeśli użytkownik zalogowany
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($_SESSION['user_id'])) {
     $content = trim($_POST['content']);
     $user_id = $_SESSION['user_id'];
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($
     exit;
 }
 
-// --- [4] Pobranie komentarzy dla gry ---
+// Pobranie komentarzy dla gry
 $sql = "SELECT c.content, c.created_at, u.username 
         FROM comments c 
         JOIN users u ON c.user_id = u.id 
@@ -48,13 +48,13 @@ $comments = $stmt->get_result();
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title><?= htmlspecialchars($game['title']) ?> – Portal o grach</title>
+    <title><?= htmlspecialchars($game['title']) ?>Portal o grach</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-dark text-light">
 
 <div class="container mt-5">
-    <a href="index.php" class="btn btn-secondary mb-3">← Powrót</a>
+    <a href="index.php" class="btn btn-secondary mb-3">Powrót</a>
 
     <div class="row">
         <div class="col-md-4">
@@ -71,7 +71,7 @@ $comments = $stmt->get_result();
             <?php if (isset($_SESSION['user_id'])): ?>
                 <form method="POST" action="favorite_toggle.php" class="mt-3 mb-3">
                     <input type="hidden" name="game_id" value="<?= $game_id ?>">
-                    <button type="submit" class="btn btn-outline-info">❤️ Dodaj / Usuń z ulubionych</button>
+                    <button type="submit" class="btn btn-outline-info">Dodaj / Usuń z ulubionych</button>
                 </form>
             <?php else: ?>
                 <p class="text-warning mt-3">
@@ -85,7 +85,7 @@ $comments = $stmt->get_result();
     <hr class="border-light mt-4">
 
     <!-- Sekcja komentarzy -->
-    <h4 class="text-info mb-3">💬 Komentarze</h4>
+    <h4 class="text-info mb-3">Komentarze</h4>
 
     <?php if (isset($_SESSION['user_id'])): ?>
         <form method="POST" class="mb-4">
@@ -109,7 +109,7 @@ $comments = $stmt->get_result();
             </div>
         <?php endwhile; ?>
     <?php else: ?>
-        <p class="text-muted">Brak komentarzy. Bądź pierwszy!</p>
+        <p class="text-muted">Brak komentarzy.</p>
     <?php endif; ?>
 
 </div>

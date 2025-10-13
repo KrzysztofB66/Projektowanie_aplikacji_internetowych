@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="bg-dark text-light">
 <div class="container mt-5">
-    <h2 class="text-center mb-4">🔐 Logowanie</h2>
+    <h2 class="text-center mb-4">Logowanie</h2>
 
     <?php if ($message): ?>
         <div class="alert alert-danger text-center"><?= htmlspecialchars($message) ?></div>

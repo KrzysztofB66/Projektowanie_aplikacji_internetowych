@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $conn->prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)");
             $stmt->bind_param("sss", $username, $email, $hash);
             if ($stmt->execute()) {
-                $message = "Rejestracja zakończona sukcesem! Możesz się zalogować.";
+                $message = "Rejestracja zakończona sukcesem!";
             } else {
                 $message = "Błąd podczas rejestracji.";
             }
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="bg-dark text-light">
 <div class="container mt-5">
-    <h2 class="text-center mb-4">🧍‍♂️ Rejestracja użytkownika</h2>
+    <h2 class="text-center mb-4">Rejestracja użytkownika</h2>
 
     <?php if ($message): ?>
         <div class="alert alert-warning text-center"><?= htmlspecialchars($message) ?></div>
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <div class="text-center mt-3">
-        Masz już konto? <a href="login.php" class="text-info">Zaloguj się</a>
+        <a href="login.php" class="text-info">Zaloguj się</a>
     </div>
 </div>
 </body>

@@ -29,7 +29,7 @@ $favorites = $stmt->get_result();
 </head>
 <body class="bg-dark text-light">
 <div class="container mt-5">
-    <h2 class="text-info mb-4">👤 Witaj, <?= htmlspecialchars($username) ?>!</h2>
+    <h2 class="text-info mb-4">Witaj, <?= htmlspecialchars($username) ?>!</h2>
 
     <h4>Twoje ulubione gry:</h4>
     <div class="row">
