@@ -51,3 +51,17 @@ INSERT INTO games (title, description, genre, developer, release_date, image) VA
 ('Cyberpunk 2077', 'Futurystyczne RPG akcji w Night City.', 'RPG', 'CD Projekt Red', '2020-12-10', 'uploads/cyberpunk.jpg'),
 ('The Witcher 3: Wild Hunt', 'Epickie RPG fantasy.', 'RPG', 'CD Projekt Red', '2015-05-19', 'uploads/witcher3.jpg')
 
+CREATE TABLE gallery (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(100),
+    description TEXT,
+    image_path VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE slider (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    gallery_id INT,
+    position INT,
+    FOREIGN KEY (gallery_id) REFERENCES gallery(id) ON DELETE CASCADE
+);

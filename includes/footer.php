@@ -1,4 +1,4 @@
-<footer class="bg-dark text-center text-secondary mt-5 py-3 border-top border-secondary">
+<footer class="text-center mt-5 py-3 border-top border-secondary">
     <div class="container">
         <p class="mb-1">
             Portal o grach | Projekt PAI

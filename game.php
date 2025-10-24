@@ -50,8 +50,9 @@ $comments = $stmt->get_result();
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($game['title']) ?>Portal o grach</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-dark text-light">
+<body>
 
 <div class="container mt-5">
     <a href="index.php" class="btn btn-secondary mb-3">Powrót</a>
@@ -61,7 +62,7 @@ $comments = $stmt->get_result();
             <img src="<?= htmlspecialchars($game['image']) ?>" class="img-fluid rounded shadow" alt="<?= htmlspecialchars($game['title']) ?>">
         </div>
         <div class="col-md-8">
-            <h2 class="text-info"><?= htmlspecialchars($game['title']) ?></h2>
+            <h2><?= htmlspecialchars($game['title']) ?></h2>
             <p><strong>Gatunek:</strong> <?= htmlspecialchars($game['genre']) ?></p>
             <p><strong>Producent:</strong> <?= htmlspecialchars($game['developer']) ?></p>
             <p><strong>Data wydania:</strong> <?= htmlspecialchars($game['release_date']) ?></p>
@@ -71,7 +72,7 @@ $comments = $stmt->get_result();
             <?php if (isset($_SESSION['user_id'])): ?>
                 <form method="POST" action="favorite_toggle.php" class="mt-3 mb-3">
                     <input type="hidden" name="game_id" value="<?= $game_id ?>">
-                    <button type="submit" class="btn btn-outline-info">Dodaj / Usuń z ulubionych</button>
+                    <button type="submit" class="btn btn-primary">Dodaj / Usuń z ulubionych</button>
                 </form>
             <?php else: ?>
                 <p class="text-warning mt-3">
@@ -85,12 +86,12 @@ $comments = $stmt->get_result();
     <hr class="border-light mt-4">
 
     <!-- Sekcja komentarzy -->
-    <h4 class="text-info mb-3">Komentarze</h4>
+    <h4 class="mb-3">Komentarze</h4>
 
     <?php if (isset($_SESSION['user_id'])): ?>
         <form method="POST" class="mb-4">
             <textarea name="content" class="form-control mb-2" placeholder="Napisz komentarz..." required></textarea>
-            <button class="btn btn-success">Dodaj komentarz</button>
+            <button class="btn btn-primary">Dodaj komentarz</button>
         </form>
     <?php else: ?>
         <p class="text-warning">
