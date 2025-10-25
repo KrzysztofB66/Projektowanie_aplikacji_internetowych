@@ -1,8 +1,17 @@
 <?php
-define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+if (!defined('ROOT_PATH')) {
+    define('ROOT_PATH', realpath(__DIR__ . '/..'));
+}
+
+if (!defined('BASE_URL')) {
+    define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
+}
+
 ?>
 <nav class="navbar navbar-expand-lg shadow-sm">
   <div class="container">
@@ -15,12 +24,13 @@ if (session_status() === PHP_SESSION_NONE) {
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a href="<?= BASE_URL ?>/index.php" class="nav-link">Strona główna</a></li>
+        <li class="nav-item"><a href="<?= BASE_URL ?>/shop.PHP" class="nav-link">Sklep</a></li>
         <li class="nav-item"><a href="<?= BASE_URL ?>/profile.php" class="nav-link">Profil</a></li>
       </ul>
 
       <ul class="navbar-nav">
         <?php if (isset($_SESSION['user_id'])): ?>
-          <li class="nav-item">
+          <li class="nav-link">
             <span class="navbar-text me-3"><?= htmlspecialchars($_SESSION['username']) ?></span>
           </li>
 

@@ -2,71 +2,68 @@
 include '../db.php';
 include '../includes/header.php';
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    die("<div class='container mt-5 text-warning'>Brak dostępu!</div>");
-}
-
-$message = '';
-
+// --- Add image to slider ---
 if (isset($_POST['add_to_slider'])) {
-    $gallery_id = (int)$_POST['gallery_id'];
-    $position = (int)$_POST['position'];
+    $gallery_id = $_POST['gallery_id'];
+    $result = $conn->query("SELECT MAX(position) AS max_pos FROM slider");
+    $row = $result->fetch_assoc();
+    $position = $row['max_pos'] + 1;
     $stmt = $conn->prepare("INSERT INTO slider (gallery_id, position) VALUES (?, ?)");
-    $stmt->bind_param("ii", $gallery_id, $position);
+    $stmt->bind_param('ii', $gallery_id, $position);
     $stmt->execute();
-    $message = "✅ Dodano zdjęcie do slidera.";
 }
 
-if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    $conn->query("DELETE FROM slider WHERE id = $id");
-    $message = "🗑️ Usunięto zdjęcie ze slidera.";
+// --- Remove image from slider ---
+if (isset($_GET['remove'])) {
+    $id = intval($_GET['remove']);
+    $conn->query("DELETE FROM slider WHERE gallery_id = $id");
 }
 
-$result = $conn->query("SELECT g.id, g.title, g.image_path FROM gallery g");
-$slider = $conn->query("SELECT s.id, s.position, g.title, g.image_path 
-                        FROM slider s 
-                        JOIN gallery g ON s.gallery_id = g.id 
-                        ORDER BY s.position ASC");
+// --- Change position ---
+if (isset($_POST['update_position'])) {
+    $gallery_id = $_POST['gallery_id'];
+    $new_position = intval($_POST['position']);
+    $stmt = $conn->prepare("UPDATE slider SET position = ? WHERE gallery_id = ?");
+    $stmt->bind_param('ii', $new_position, $gallery_id);
+    $stmt->execute();
+}
+
+$images = $conn->query("
+    SELECT g.*, s.position 
+    FROM gallery g 
+    LEFT JOIN slider s ON g.id = s.gallery_id 
+    ORDER BY (s.position IS NULL), s.position ASC
+");
 ?>
 
 <div class="container mt-5">
-    <h2 class="text-info mb-3">⚙️ Zarządzanie sliderem</h2>
-    <?php if ($message): ?><div class="alert alert-info"><?= $message ?></div><?php endif; ?>
+  <h2 class="text-info mb-4">Zarządzanie sliderem</h2>
+  <div class="row">
+    <?php while ($img = $images->fetch_assoc()): ?>
+      <div class="col-md-4 mb-3">
+        <div class="card bg-dark text-light">
+          <img src="<?= htmlspecialchars($img['image_path']) ?>" class="card-img-top" alt="">
+          <div class="card-body">
+            <h5><?= htmlspecialchars($img['title']) ?></h5>
+            <p><?= htmlspecialchars($img['description']) ?></p>
 
-    <h4 class="mt-4">Dodaj zdjęcie do slidera:</h4>
-    <form method="POST" class="row g-3 mb-4">
-        <div class="col-md-6">
-            <select name="gallery_id" class="form-select" required>
-                <option value="">Wybierz zdjęcie</option>
-                <?php while ($g = $result->fetch_assoc()): ?>
-                    <option value="<?= $g['id'] ?>"><?= htmlspecialchars($g['title']) ?></option>
-                <?php endwhile; ?>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <input type="number" name="position" class="form-control" placeholder="Kolejność" required>
-        </div>
-        <div class="col-md-3">
-            <button class="btn btn-success w-100" name="add_to_slider">Dodaj</button>
-        </div>
-    </form>
+            <?php if ($img['position'] !== null): ?>
+              <form method="POST" class="mb-2">
+                <input type="hidden" name="gallery_id" value="<?= $img['id'] ?>">
+                <input type="number" name="position" value="<?= $img['position'] ?>" min="1" class="form-control mb-1">
+                <button name="update_position" class="btn btn-primary w-100 mb-1">Zmień pozycję</button>
+              </form>
+              <a href="?remove=<?= $img['id'] ?>" class="btn btn-warning w-100">Usuń ze slidera</a>
+            <?php else: ?>
+              <form method="POST">
+                <input type="hidden" name="gallery_id" value="<?= $img['id'] ?>">
+                <button name="add_to_slider" class="btn btn-success w-100">Dodaj do slidera</button>
+              </form>
+            <?php endif; ?>
 
-    <h4 class="mt-5 mb-3">Aktualny slider:</h4>
-    <div class="row g-3">
-        <?php while ($s = $slider->fetch_assoc()): ?>
-            <div class="col-md-3">
-                <div class="card bg-secondary text-light">
-                    <img src="<?= $s['image_path'] ?>" class="card-img-top" style="height:150px;object-fit:cover;">
-                    <div class="card-body text-center">
-                        <strong><?= htmlspecialchars($s['title']) ?></strong><br>
-                        <small>Pozycja: <?= $s['position'] ?></small><br>
-                        <a href="?delete=<?= $s['id'] ?>" class="btn btn-danger btn-sm mt-2">Usuń</a>
-                    </div>
-                </div>
-            </div>
-        <?php endwhile; ?>
-    </div>
+          </div>
+        </div>
+      </div>
+    <?php endwhile; ?>
+  </div>
 </div>
-
-<?php include '../includes/footer.php'; ?>

@@ -42,8 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <title>Rejestracja</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-dark text-light">
+<body>
 <div class="container mt-5">
     <h2 class="text-center mb-4">Rejestracja użytkownika</h2>
 
@@ -68,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label class="form-label">Powtórz hasło:</label>
             <input type="password" name="confirm" class="form-control" required>
         </div>
-        <button type="submit" class="btn btn-success w-100">Zarejestruj</button>
+        <button type="submit" class="btn btn-primary w-100">Zarejestruj</button>
     </form>
 
     <div class="text-center mt-3">

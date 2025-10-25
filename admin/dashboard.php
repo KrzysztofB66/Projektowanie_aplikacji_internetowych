@@ -25,7 +25,7 @@ $result = $conn->query("SELECT * FROM games ORDER BY id DESC");
     <!-- Nawigacja administratora -->
     <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
         <a href="add_game.php" class="btn btn-info">Dodaj nową grę</a>
-        <a href="add_gallery.php" class="btn btn-info">Dodaj zdjęcie do galerii</a>
+        <a href="add_image.php" class="btn btn-info">Dodaj zdjęcie do galerii</a>
         <a href="manage_slider.php" class="btn btn-info">Zarządzaj sliderem</a>
         <a href="manage_users.php" class="btn btn-info">Zarządzaj użytkownikami</a>
     </div>
