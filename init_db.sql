@@ -45,11 +45,11 @@ CREATE TABLE favorites (
 
 INSERT INTO users (username, email, password_hash, role)
 VALUES ('admin', 'admin@example.com', '$2y$10$DPr.OBMfEwQnRGQm2zhlNO95vh4B.mO0HojO7pTFDhOQ4fS28m8NO', 'admin'); 
--- hasło: admin123
+-- hasło: haslo123
 
 INSERT INTO games (title, description, genre, developer, release_date, image) VALUES
 ('Cyberpunk 2077', 'Futurystyczne RPG akcji w Night City.', 'RPG', 'CD Projekt Red', '2020-12-10', 'uploads/cyberpunk.jpg'),
-('The Witcher 3: Wild Hunt', 'Epickie RPG fantasy.', 'RPG', 'CD Projekt Red', '2015-05-19', 'uploads/witcher3.jpg')
+('The Witcher 3: Wild Hunt', 'Epickie RPG fantasy.', 'RPG', 'CD Projekt Red', '2015-05-19', 'uploads/witcher3.jpg');
 
 CREATE TABLE gallery (
     id INT AUTO_INCREMENT PRIMARY KEY,

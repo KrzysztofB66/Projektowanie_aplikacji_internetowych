@@ -1,43 +1,40 @@
 :root {
-  --bs-primary: rgb(142, 111, 255);
-  --bs-secondary: rgba(214, 158, 45, 0.841);
-  --bs-body-bg: rgb(51, 51, 51);
+  --color-primary: rgb(142, 111, 255);    
+  --color-secondary: rgb(214, 158, 45);   
+  --color-bg: rgb(51, 51, 51);            
+
+  --color-primary-light: color-mix(in srgb, var(--color-primary), white 25%);
+  --color-primary-dark: color-mix(in srgb, var(--color-primary), black 25%);
+  --color-secondary-light: color-mix(in srgb, var(--color-secondary), white 25%);
+  --color-secondary-dark: color-mix(in srgb, var(--color-secondary), black 25%);
+
+  --bs-primary: var(--color-primary);
+  --bs-secondary: var(--color-secondary);
+  --bs-body-bg: var(--color-bg);
   --bs-body-color: #ffffff;
-
-}
-.card {
-  background-color: var(--bs-primary); 
-  border-color: var(--bs-primary);
 }
 
-tr, th{
+h1, h2, h4, footer {
+  color: var(--bs-primary);
+}
+
+tr, th {
   color: var(--bs-body-color);
 }
 
-h1 {
-  color: var(--bs-primary);
-}
-
-h2, h4{
-  color: var(--bs-primary);
-}
-
-footer{
-  color: var(--bs-primary);
-  
-}
-
-textarea::placeholder, .text-muted, input::placeholder{ 
-  color: var(--bs-body-color) !important;
-  opacity: 0.4 !important;
-}
-
-.text-warning{
+.text-warning {
   color: var(--bs-secondary) !important;
 }
 
-.text-info{
+.text-info {
   color: var(--bs-primary) !important;
+}
+
+.text-muted,
+textarea::placeholder,
+input::placeholder {
+  color: var(--bs-body-color) !important;
+  opacity: 0.4 !important;
 }
 
 .navbar-brand {
@@ -45,15 +42,15 @@ textarea::placeholder, .text-muted, input::placeholder{
   transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-.navbar-brand:hover{
+.navbar-brand:hover {
   color: var(--bs-secondary) !important;
   text-shadow:
-    0 0 4px var(--bs-primary),
-    0 0 10px var(--bs-primary),
-    0 0 20px var(--bs-primary);
+    0 0 4px var(--color-primary-light),
+    0 0 10px var(--color-primary),
+    0 0 20px var(--color-primary-dark);
 }
 
-.nav-link{
+.nav-link {
   color: var(--bs-primary) !important;
   transition: color 0.3s ease, text-shadow 0.3s ease;
 }
@@ -61,12 +58,12 @@ textarea::placeholder, .text-muted, input::placeholder{
 .nav-link:hover {
   color: var(--bs-secondary) !important;
   text-shadow:
-    0 0 4px var(--bs-primary),
-    0 0 10px var(--bs-primary),
-    0 0 20px var(--bs-primary);
+    0 0 4px var(--color-primary-light),
+    0 0 10px var(--color-primary),
+    0 0 20px var(--color-primary-dark);
 }
 
-.navbar-text{
+.navbar-text {
   color: var(--bs-secondary) !important;
   font-weight: bold;
 }
@@ -76,18 +73,15 @@ textarea::placeholder, .text-muted, input::placeholder{
   display: flex;
   flex-direction: column;
   background-color: var(--bs-body-bg) !important;
+  border-color: var(--color-primary-dark) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border-radius: 0.75rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.card-body {
-  flex-grow: 1;
-}
-
-.card-img-top {
-  width: 100%;
-  aspect-ratio: 16 / 9;     
-  object-fit: cover;    
-  border-top-left-radius: 0.75rem;
-  border-top-right-radius: 0.75rem;
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
 .card-body {
@@ -95,29 +89,41 @@ textarea::placeholder, .text-muted, input::placeholder{
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  color: var(--bs-body-color);
 }
 
+.card-img-top {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+}
 
-.btn-primary, .btn-secondary, .btn-info{
+.btn-primary,
+.btn-secondary,
+.btn-info {
   background-color: var(--bs-secondary) !important;
   border: none;
   color: var(--bs-body-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .btn-primary:hover,
 .btn-secondary:hover,
 .btn-info:hover {
-  color: var(--bs-primary) !important;
+  background-color: var(--color-secondary-dark) !important;
+  color: var(--color-primary-light) !important;
 }
 
-.btn-danger{
+.btn-danger {
   background-color: var(--bs-primary) !important;
   border: none;
   color: var(--bs-body-color);
 }
 
-.btn-danger:hover{
-  background-color: red !important;
+.btn-danger:hover {
+  background-color: var(--color-primary-dark) !important;
 }
 
 /* === SLIDER === */
