@@ -1,0 +1,121 @@
+<?php include 'includes/header.php'; ?>
+<?php
+include 'db.php';
+
+// Sprawdzenie ID gry 
+if (!isset($_GET['id'])) {
+    die("Nie podano ID gry!");
+}
+$game_id = (int)$_GET['id'];
+
+// Pobranie danych gry z bazy 
+$stmt = $conn->prepare("SELECT * FROM games WHERE id = ?");
+$stmt->bind_param("i", $game_id);
+$stmt->execute();
+$game = $stmt->get_result()->fetch_assoc();
+
+if (!$game) {
+    die("Nie znaleziono gry o podanym ID.");
+}
+
+// Dodanie komentarza jeśli użytkownik zalogowany
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($_SESSION['user_id'])) {
+    $content = trim($_POST['content']);
+    $user_id = $_SESSION['user_id'];
+
+    if ($content !== '') {
+        $stmt = $conn->prepare("INSERT INTO comments (game_id, user_id, content) VALUES (?, ?, ?)");
+        $stmt->bind_param("iis", $game_id, $user_id, $content);
+        $stmt->execute();
+    }
+
+    header("Location: game.php?id=" . $game_id);
+    exit;
+}
+
+// Pobranie komentarzy dla gry
+$sql = "SELECT c.content, c.created_at, u.username 
+        FROM comments c 
+        JOIN users u ON c.user_id = u.id 
+        WHERE c.game_id = ? 
+        ORDER BY c.created_at DESC";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $game_id);
+$stmt->execute();
+$comments = $stmt->get_result();
+?>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($game['title']) ?>Portal o grach</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container mt-5">
+    <a href="index.php" class="btn btn-secondary mb-3">Powrót</a>
+
+    <div class="row">
+        <div class="col-md-4">
+            <img src="<?= htmlspecialchars($game['image']) ?>" class="img-fluid rounded shadow" alt="<?= htmlspecialchars($game['title']) ?>">
+        </div>
+        <div class="col-md-8">
+            <h2><?= htmlspecialchars($game['title']) ?></h2>
+            <p><strong>Gatunek:</strong> <?= htmlspecialchars($game['genre']) ?></p>
+            <p><strong>Producent:</strong> <?= htmlspecialchars($game['developer']) ?></p>
+            <p><strong>Data wydania:</strong> <?= htmlspecialchars($game['release_date']) ?></p>
+            <p><?= nl2br(htmlspecialchars($game['description'])) ?></p>
+
+            <!-- Przycisk dodania do ulubionych -->
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <form method="POST" action="favorite_toggle.php" class="mt-3 mb-3">
+                    <input type="hidden" name="game_id" value="<?= $game_id ?>">
+                    <button type="submit" class="btn btn-primary">Dodaj / Usuń z ulubionych</button>
+                </form>
+            <?php else: ?>
+                <p class="text-warning mt-3">
+                    Zaloguj się, aby dodać do ulubionych.
+                    <a href="login.php" class="text-info">Zaloguj się</a>
+                </p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <hr class="border-light mt-4">
+
+    <!-- Sekcja komentarzy -->
+    <h4 class="mb-3">Komentarze</h4>
+
+    <?php if (isset($_SESSION['user_id'])): ?>
+        <form method="POST" class="mb-4">
+            <textarea name="content" class="form-control mb-2" placeholder="Napisz komentarz..." required></textarea>
+            <button class="btn btn-primary">Dodaj komentarz</button>
+        </form>
+    <?php else: ?>
+        <p class="text-warning">
+            Tylko zalogowani użytkownicy mogą dodawać komentarze. 
+            <a href="login.php" class="text-info">Zaloguj się</a> lub 
+            <a href="register.php" class="text-info">zarejestruj</a>.
+        </p>
+    <?php endif; ?>
+
+    <?php if ($comments->num_rows > 0): ?>
+        <?php while ($c = $comments->fetch_assoc()): ?>
+            <div class="border border-secondary rounded p-3 mb-2">
+                <strong class="text-info">@<?= htmlspecialchars($c['username']) ?></strong>
+                <p class="mb-1"><?= nl2br(htmlspecialchars($c['content'])) ?></p>
+                <small class="text-muted"><?= $c['created_at'] ?></small>
+            </div>
+        <?php endwhile; ?>
+    <?php else: ?>
+        <p class="text-muted">Brak komentarzy.</p>
+    <?php endif; ?>
+
+</div>
+
+</body>
+</html>
+
+<?php include 'includes/footer.php'; ?>
