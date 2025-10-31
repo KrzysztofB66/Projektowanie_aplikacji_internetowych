@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <?php include 'db.php'; 
 
 $sql = "
@@ -16,6 +17,9 @@ if ($result && $result->num_rows > 0) {
     }
 }
 ?>
+=======
+<?php include 'db.php'; ?>
+>>>>>>> 874223675e8d3439e23150bde07e9d290b7213f0
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -26,6 +30,7 @@ if ($result && $result->num_rows > 0) {
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
+<<<<<<< HEAD
 
 <div class="slider-container">
   <div class="slider-track">
@@ -47,6 +52,8 @@ if ($result && $result->num_rows > 0) {
 <script src="js/slider.js"></script>
 
 
+=======
+>>>>>>> 874223675e8d3439e23150bde07e9d290b7213f0
 <div class="container mt-5">
     <h1 class="text-center mb-4">Portal o grach</h1>
     <div class="row">
@@ -71,7 +78,10 @@ if ($result && $result->num_rows > 0) {
     </div>
 </div>
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 874223675e8d3439e23150bde07e9d290b7213f0
 </body>
 </html>
 <?php include 'includes/footer.php'; ?>
