@@ -24,10 +24,6 @@ if (!defined('BASE_URL')) {
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a href="<?= BASE_URL ?>/index.php" class="nav-link">Strona główna</a></li>
-<<<<<<< HEAD
-=======
-        <li class="nav-item"><a href="<?= BASE_URL ?>/shop.PHP" class="nav-link">Sklep</a></li>
->>>>>>> 874223675e8d3439e23150bde07e9d290b7213f0
         <li class="nav-item"><a href="<?= BASE_URL ?>/profile.php" class="nav-link">Profil</a></li>
       </ul>
 
