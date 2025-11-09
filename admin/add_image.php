@@ -25,27 +25,35 @@ if (!is_dir($uploadDir)) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = $_POST['title'];
-    $description = $_POST['description'];
+    $title = trim($_POST['title']);
+    $description = trim($_POST['description']);
 
     if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] === UPLOAD_ERR_OK) {
         $tmpName = $_FILES['image_file']['tmp_name'];
-        $fileName = basename($_FILES['image_file']['name']);
-        $targetPath = $uploadDir . $fileName;
+        $originalName = $_FILES['image_file']['name'];
+        $fileExtension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
-        // Move uploaded file to the uploads/gallery folder
-        if (move_uploaded_file($tmpName, $targetPath)) {
-            // Store relative path in DB
-            $imagePath = 'uploads/gallery/' . $fileName;
-
-            $stmt = $conn->prepare("INSERT INTO gallery (title, description, image_path) VALUES (?, ?, ?)");
-            $stmt->bind_param('sss', $title, $description, $imagePath);
-            $stmt->execute();
-            $stmt->close();
-
-            $success = "Zdjęcie dodane pomyślnie!";
+        // Dozwolone rozszerzenia (dla bezpieczeństwa)
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        if (!in_array($fileExtension, $allowedExtensions)) {
+            $error = "Nieprawidłowy format pliku.";
         } else {
-            $error = "Błąd podczas przesyłania pliku.";
+            // Generuj unikalną nazwę pliku
+            $uniqueFileName = uniqid('img_', true) . '.' . $fileExtension;
+            $targetPath = $uploadDir . $uniqueFileName;
+
+            if (move_uploaded_file($tmpName, $targetPath)) {
+                $imagePath = 'uploads/gallery/' . $uniqueFileName;
+
+                $stmt = $conn->prepare("INSERT INTO gallery (title, description, image_path) VALUES (?, ?, ?)");
+                $stmt->bind_param('sss', $title, $description, $imagePath);
+                $stmt->execute();
+                $stmt->close();
+
+                $success = "Zdjęcie dodane pomyślnie!";
+            } else {
+                $error = "Błąd podczas przesyłania pliku.";
+            }
         }
     } else {
         $error = "Nie wybrano pliku lub wystąpił błąd.";

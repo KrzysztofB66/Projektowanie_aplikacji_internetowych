@@ -1,5 +1,4 @@
 <?php
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -12,7 +11,43 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 }
 
+include_once ROOT_PATH . '/db.php';
+
+// --- Liczba komentarzy oczekujących dla moderatora ---
+$pending_count = 0;
+if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'moderator') {
+    $moderator_id = $_SESSION['user_id'];
+    
+    $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
+    $stmt->bind_param("i", $moderator_id);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $cat_ids = [];
+    while ($r = $res->fetch_assoc()) {
+        $cat_ids[] = $r['category_id'];
+    }
+
+    if (!empty($cat_ids)) {
+        $in = implode(',', $cat_ids);
+        $sql = "SELECT COUNT(*) as total 
+                FROM comments c 
+                JOIN games g ON c.game_id = g.id 
+                WHERE c.status = 'pending' AND g.category_id IN ($in)";
+        $pending_count = $conn->query($sql)->fetch_assoc()['total'];
+    }
+}
+
+// --- Licznik powiadomień dla zalogowanego użytkownika ---
+$notifications_count = 0;
+if (isset($_SESSION['user_id'])) {
+    $uid = $_SESSION['user_id'];
+    $stmt = $conn->prepare("SELECT COUNT(*) AS unread FROM events WHERE user_id = ? AND is_read = 0");
+    $stmt->bind_param("i", $uid);
+    $stmt->execute();
+    $notifications_count = $stmt->get_result()->fetch_assoc()['unread'] ?? 0;
+}
 ?>
+
 <nav class="navbar navbar-expand-lg shadow-sm">
   <div class="container">
     <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>/index.php">Portal o grach</a>
@@ -33,14 +68,39 @@ if (!defined('BASE_URL')) {
             <span class="navbar-text me-3"><?= htmlspecialchars($_SESSION['username']) ?></span>
           </li>
 
-         <?php if ($_SESSION['role'] === 'admin' || $_SESSION['role'] === 'moderator'): ?>
-            <li class="nav-item"><a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link text-warning">Panel admina</a></li>
-            <li class="nav-item"><a href="<?= BASE_URL ?>/admin/comments.php" class="nav-link text-warning">Komentarze</a></li>
+          <?php if ($_SESSION['role'] === 'admin'): ?>
+            <li class="nav-item">
+              <a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link text-warning">Panel admina</a>
+            </li>
+            <li class="nav-item">
+              <a href="<?= BASE_URL ?>/admin/comments.php" class="nav-link text-warning">Komentarze</a>
+            </li>
+
+          <?php elseif ($_SESSION['role'] === 'moderator'): ?>
+            <li class="nav-item position-relative">
+              <a href="<?= BASE_URL ?>/moderator/comments.php" class="nav-link text-info">
+                Komentarze
+                <?php if ($pending_count > 0): ?>
+                  <span class="badge bg-danger ms-1"><?= $pending_count ?></span>
+                <?php endif; ?>
+              </a>
+            </li>
           <?php endif; ?>
+
+          <!-- 🔔 Powiadomienia -->
+          <li class="nav-item position-relative">
+            <a href="<?= BASE_URL ?>/notifications.php" class="nav-link text-secondary">
+              <i class="bi bi-bell"></i> 
+              <?php if ($notifications_count > 0): ?>
+                <span class="badge bg-danger ms-1"><?= $notifications_count ?></span>
+              <?php endif; ?>
+            </a>
+          </li>
 
           <li class="nav-item">
             <a href="<?= BASE_URL ?>/logout.php" class="nav-link text-danger">Wyloguj</a>
           </li>
+
         <?php else: ?>
           <li class="nav-item"><a href="<?= BASE_URL ?>/login.php" class="nav-link">Zaloguj</a></li>
           <li class="nav-item"><a href="<?= BASE_URL ?>/register.php" class="nav-link">Rejestracja</a></li>
@@ -49,4 +109,5 @@ if (!defined('BASE_URL')) {
     </div>
   </div>
 </nav>
+
 

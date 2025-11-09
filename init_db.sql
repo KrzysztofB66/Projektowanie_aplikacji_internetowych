@@ -65,3 +65,39 @@ CREATE TABLE slider (
     position INT,
     FOREIGN KEY (gallery_id) REFERENCES gallery(id) ON DELETE CASCADE
 );
+
+
+ALTER TABLE comments
+  MODIFY COLUMN status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending';
+
+CREATE TABLE IF NOT EXISTS moderator_categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  moderator_id INT NOT NULL,
+  category_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(moderator_id, category_id),
+  FOREIGN KEY (moderator_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,            -- odbiorca powiadomienia
+  actor_id INT NULL,               -- kto spowodował zdarzenie (może NULL)
+  type VARCHAR(50) NOT NULL,       -- np. 'comment_pending','post_approved'
+  object_id INT NULL,              -- np. id komentarza/postu
+  message TEXT NOT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_comments_game_status ON comments(game_id, status);
+CREATE INDEX idx_events_user_read ON events(user_id, is_read);
+
+CREATE TABLE IF NOT EXISTS categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+ALTER TABLE games
+ADD COLUMN category_id INT NULL,
+ADD FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL;

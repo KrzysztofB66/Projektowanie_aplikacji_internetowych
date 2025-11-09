@@ -28,6 +28,7 @@ $result = $conn->query("SELECT * FROM games ORDER BY id DESC");
         <a href="add_image.php" class="btn btn-info">Dodaj zdjęcie do galerii</a>
         <a href="manage_slider.php" class="btn btn-info">Zarządzaj sliderem</a>
         <a href="manage_users.php" class="btn btn-info">Zarządzaj użytkownikami</a>
+        <a href="assign_categories.php" class="btn btn-info">Ustal kategorię dla moderatora</a>
     </div>
 
     <!-- Sekcja gier -->

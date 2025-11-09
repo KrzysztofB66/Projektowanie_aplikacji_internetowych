@@ -9,7 +9,7 @@ include_once ROOT_PATH . '/db.php';
 // --- Access control ---
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo "<div class='container mt-5 text-center'>
-            <div class='alert alert-danger shadow-sm'>❌ Brak dostępu! Tylko administrator ma uprawnienia do tej sekcji.</div>
+            <div class='alert alert-danger shadow-sm'>Brak dostępu! Tylko administrator ma uprawnienia do tej sekcji.</div>
           </div>";
     include_once ROOT_PATH . '/includes/footer.php';
     exit;
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
 // --- Handle Delete User ---
 if (isset($_GET['delete'])) {
     $id = intval($_GET['delete']);
-    if ($id !== $_SESSION['user_id']) { // prevent deleting self
+    if ($id !== $_SESSION['user_id']) { // prevent self-delete
         $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
         $stmt->bind_param('i', $id);
         $stmt->execute();
@@ -57,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_user'])) {
         $stmt = $conn->prepare("UPDATE users SET username = ?, role = ? WHERE id = ?");
         $stmt->bind_param('ssi', $username, $role, $id);
     }
+
     $stmt->execute();
     header("Location: manage_users.php");
     exit;
@@ -74,7 +75,6 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body>
@@ -95,6 +95,7 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
             <div class="col-md-3">
                 <select name="role" class="form-select">
                     <option value="user">Użytkownik</option>
+                    <option value="moderator">Moderator</option>
                     <option value="admin">Administrator</option>
                 </select>
             </div>
@@ -123,16 +124,21 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
                                 <td><?= $u['id'] ?></td>
                                 <td><?= htmlspecialchars($u['username']) ?></td>
                                 <td>
-                                    <span class="badge <?= $u['role'] === 'admin' ? 'bg-danger' : 'bg-secondary' ?>">
-                                            <?= htmlspecialchars($u['role']) ?>
+                                    <?php
+                                    $badgeClass = match ($u['role']) {
+                                        'admin' => 'bg-danger',
+                                        'moderator' => 'bg-warning text-dark',
+                                        default => 'bg-secondary',
+                                    };
+                                    ?>
+                                    <span class="badge <?= $badgeClass ?>">
+                                        <?= htmlspecialchars($u['role']) ?>
                                     </span>
                                 </td>
                                 <td>
-                                    <!-- Edit Button -->
                                     <?php if ($u['id'] !== $_SESSION['user_id']): ?>
                                         <button class="btn btn-sm btn-info me-2" data-bs-toggle="modal" data-bs-target="#editModal<?= $u['id'] ?>">Edytuj</button>
-                                        <a href="?delete=<?= $u['id'] ?>" class="btn btn-sm btn-danger"
-                                           onclick="return confirm('Czy na pewno chcesz usunąć użytkownika?')">Usuń</a>
+                                        <a href="?delete=<?= $u['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Czy na pewno chcesz usunąć użytkownika?')">Usuń</a>
                                     <?php else: ?>
                                         <span class="text-muted">Brak akcji</span>
                                     <?php endif; ?>
@@ -158,6 +164,7 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
                                                     <label class="form-label">Rola</label>
                                                     <select name="role" class="form-select">
                                                         <option value="user" <?= $u['role'] === 'user' ? 'selected' : '' ?>>Użytkownik</option>
+                                                        <option value="moderator" <?= $u['role'] === 'moderator' ? 'selected' : '' ?>>Moderator</option>
                                                         <option value="admin" <?= $u['role'] === 'admin' ? 'selected' : '' ?>>Administrator</option>
                                                     </select>
                                                 </div>
