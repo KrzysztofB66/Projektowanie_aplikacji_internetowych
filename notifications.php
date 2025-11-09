@@ -20,9 +20,21 @@ if (isset($_GET['mark_read']) && $_GET['mark_read'] === '1') {
     exit;
 }
 
-// --- Pobranie powiadomień użytkownika ---
-$stmt = $conn->prepare("SELECT * FROM events WHERE user_id = ? ORDER BY created_at DESC");
+// --- Paginacja ---
+$per_page = 10;
+$page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+$offset = ($page - 1) * $per_page;
+
+// --- Liczba wszystkich powiadomień ---
+$stmt = $conn->prepare("SELECT COUNT(*) as total FROM events WHERE user_id = ?");
 $stmt->bind_param("i", $user_id);
+$stmt->execute();
+$total_notifications = $stmt->get_result()->fetch_assoc()['total'];
+$total_pages = ceil($total_notifications / $per_page);
+
+// --- Pobranie powiadomień użytkownika ---
+$stmt = $conn->prepare("SELECT * FROM events WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?");
+$stmt->bind_param("iii", $user_id, $per_page, $offset);
 $stmt->execute();
 $notifications = $stmt->get_result();
 ?>
@@ -34,7 +46,6 @@ $notifications = $stmt->get_result();
     <title>Powiadomienia</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 <body>
 
@@ -63,6 +74,19 @@ $notifications = $stmt->get_result();
                 </li>
             <?php endwhile; ?>
         </ul>
+
+        <!-- Paginacja -->
+        <?php if ($total_pages > 1): ?>
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                    <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                        <li class="page-item <?= $p == $page ? 'active' : '' ?>">
+                            <a class="page-link btn btn-primary" href="?page=<?= $p ?>"><?= $p ?></a>
+                        </li>
+                    <?php endfor; ?>
+                </ul>
+            </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 

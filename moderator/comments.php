@@ -28,31 +28,54 @@ if (empty($cat_ids)) {
     exit;
 }
 
-// --- Paginacja ---
-$page = isset($_GET['page']) ? max(1,(int)$_GET['page']) : 1;
-$per_page = 10;
-$offset = ($page-1)*$per_page;
-
-// --- Przygotowanie IN(...) listy kategorii ---
 $in = implode(',', $cat_ids);
 
-// --- Pobranie komentarzy ---
-$sql_comments = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
-                 FROM comments c
-                 JOIN users u ON c.user_id = u.id
-                 JOIN games g ON c.game_id = g.id
-                 WHERE g.category_id IN ($in)
-                 ORDER BY c.created_at DESC
-                 LIMIT $per_page OFFSET $offset";
-$comments = $conn->query($sql_comments);
+// --- Paginacja po 5 ---
+$per_page = 5;
 
-// --- Całkowita liczba komentarzy ---
-$sql_count = "SELECT COUNT(*) as total
-              FROM comments c
-              JOIN games g ON c.game_id = g.id
-              WHERE g.category_id IN ($in)";
-$total_comments = $conn->query($sql_count)->fetch_assoc()['total'];
-$total_pages = ceil($total_comments / $per_page);
+// Pending
+$page_pending = isset($_GET['page_pending']) ? max(1,(int)$_GET['page_pending']) : 1;
+$offset_pending = ($page_pending-1)*$per_page;
+
+// Done
+$page_done = isset($_GET['page_done']) ? max(1,(int)$_GET['page_done']) : 1;
+$offset_done = ($page_done-1)*$per_page;
+
+// --- Pobranie komentarzy pending ---
+$sql_pending = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
+                FROM comments c
+                JOIN users u ON c.user_id = u.id
+                JOIN games g ON c.game_id = g.id
+                WHERE g.category_id IN ($in) AND c.status = 'pending'
+                ORDER BY c.created_at DESC
+                LIMIT $per_page OFFSET $offset_pending";
+$pending_comments = $conn->query($sql_pending);
+
+// --- Całkowita liczba komentarzy pending ---
+$sql_pending_count = "SELECT COUNT(*) as total
+                      FROM comments c
+                      JOIN games g ON c.game_id = g.id
+                      WHERE g.category_id IN ($in) AND c.status='pending'";
+$total_pending = $conn->query($sql_pending_count)->fetch_assoc()['total'];
+$total_pages_pending = ceil($total_pending / $per_page);
+
+// --- Pobranie komentarzy approved/rejected ---
+$sql_done = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
+             FROM comments c
+             JOIN users u ON c.user_id = u.id
+             JOIN games g ON c.game_id = g.id
+             WHERE g.category_id IN ($in) AND c.status IN ('approved','rejected')
+             ORDER BY c.created_at DESC
+             LIMIT $per_page OFFSET $offset_done";
+$done_comments = $conn->query($sql_done);
+
+// --- Całkowita liczba komentarzy done ---
+$sql_done_count = "SELECT COUNT(*) as total
+                   FROM comments c
+                   JOIN games g ON c.game_id = g.id
+                   WHERE g.category_id IN ($in) AND c.status IN ('approved','rejected')";
+$total_done = $conn->query($sql_done_count)->fetch_assoc()['total'];
+$total_pages_done = ceil($total_done / $per_page);
 ?>
 
 <!DOCTYPE html>
@@ -67,39 +90,96 @@ $total_pages = ceil($total_comments / $per_page);
 
 <div class="container mt-5">
   <h3 class="mb-4">Komentarze do moderacji</h3>
-
-  <table class="table table-hover align-middle">
-    <thead class="table-dark">
+  <table class="table table-dark table-bordered table-hover align-middle">
+    <thead>
       <tr>
         <th>Użytkownik</th>
         <th>Gra</th>
-        <th>Gatunek</th>
         <th>Treść</th>
         <th>Status</th>
         <th>Akcje</th>
       </tr>
     </thead>
     <tbody>
-      <?php while ($c = $comments->fetch_assoc()): ?>
-      <tr>
-        <td><?= htmlspecialchars($c['username']) ?></td>
-        <td><?= htmlspecialchars($c['title']) ?></td>
-        <td><?= htmlspecialchars($c['genre']) ?></td>
-        <td><?= htmlspecialchars($c['content']) ?></td>
-        <td>
-          <span class="badge 
-            <?= $c['status'] === 'pending' ? 'bg-warning' : ($c['status'] === 'approved' ? 'bg-success' : 'bg-danger') ?>">
-            <?= $c['status'] ?>
-          </span>
-        </td>
-        <td>
-          <a href="moderate_comment.php?id=<?= $c['id'] ?>&action=approve" class="btn btn-success btn-sm">Zatwierdź</a>
-          <a href="moderate_comment.php?id=<?= $c['id'] ?>&action=reject" class="btn btn-danger btn-sm">Odrzuć</a>
-        </td>
-      </tr>
-      <?php endwhile; ?>
+      <?php if ($pending_comments->num_rows === 0): ?>
+        <tr><td colspan="5">Brak komentarzy do moderacji.</td></tr>
+      <?php else: ?>
+        <?php while ($c = $pending_comments->fetch_assoc()): ?>
+        <tr>
+          <td><?= htmlspecialchars($c['username']) ?></td>
+          <td><?= htmlspecialchars($c['title']) ?></td>
+          <td><?= htmlspecialchars($c['content']) ?></td>
+          <td><span class="badge bg-warning"><?= $c['status'] ?></span></td>
+          <td>
+            <a href="moderate_comment.php?id=<?= $c['id'] ?>" class="btn btn-success btn-sm">Moderuj komentarz</a>
+          </td>
+        </tr>
+        <?php endwhile; ?>
+      <?php endif; ?>
     </tbody>
   </table>
+
+  <!-- Paginacja pending -->
+  <?php if ($total_pages_pending > 1): ?>
+    <nav>
+      <ul class="pagination justify-content-center">
+        <?php for ($p=1; $p<=$total_pages_pending; $p++): ?>
+          <li class="page-item <?= $p==$page_pending ? 'active' : '' ?>">
+            <a class="page-link btn btn-primary" href="?page_pending=<?= $p ?>&page_done=<?= $page_done ?>"><?= $p ?></a>
+          </li>
+        <?php endfor; ?>
+      </ul>
+    </nav>
+  <?php endif; ?>
+</div>
+
+<div class="container mt-5">
+  <h3 class="mb-4 mt-5">Komentarze zatwierdzone / odrzucone</h3>
+  <table class="table table-dark table-bordered table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Użytkownik</th>
+        <th>Gra</th>
+        <th>Treść</th>
+        <th>Status</th>
+        <th>Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php if ($done_comments->num_rows === 0): ?>
+        <tr><td colspan="5">Brak komentarzy zatwierdzonych lub odrzuconych.</td></tr>
+      <?php else: ?>
+        <?php while ($c = $done_comments->fetch_assoc()): ?>
+        <tr>
+          <td><?= htmlspecialchars($c['username']) ?></td>
+          <td><?= htmlspecialchars($c['title']) ?></td>
+          <td><?= htmlspecialchars($c['content']) ?></td>
+          <td>
+            <span class="badge <?= $c['status'] === 'approved' ? 'bg-success' : 'bg-danger' ?>">
+              <?= $c['status'] ?>
+            </span>
+          </td>
+          <td>
+            <a href="moderate_comment.php?id=<?= $c['id'] ?>" class="btn btn-success btn-sm">Moderuj komentarz</a>
+          </td>
+        </tr>
+        <?php endwhile; ?>
+      <?php endif; ?>
+    </tbody>
+  </table>
+
+  <!-- Paginacja done -->
+  <?php if ($total_pages_done > 1): ?>
+    <nav>
+      <ul class="pagination justify-content-center">
+        <?php for ($p=1; $p<=$total_pages_done; $p++): ?>
+          <li class="page-item <?= $p==$page_done ? 'active' : '' ?>">
+            <a class="page-link btn btn-primary" href="?page_done=<?= $p ?>&page_pending=<?= $page_pending ?>"><?= $p ?></a>
+          </li>
+        <?php endfor; ?>
+      </ul>
+    </nav>
+  <?php endif; ?>
 </div>
 
 <?php include ROOT_PATH . '/includes/footer.php'; ?>

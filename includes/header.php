@@ -13,6 +13,9 @@ if (!defined('BASE_URL')) {
 
 include_once ROOT_PATH . '/db.php';
 
+// --- Pobranie motywu użytkownika ---
+$colorPreset = $_SESSION['color_preset'] ?? 'default';
+
 // --- Liczba komentarzy oczekujących dla moderatora ---
 $pending_count = 0;
 if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'moderator') {
@@ -47,6 +50,19 @@ if (isset($_SESSION['user_id'])) {
     $notifications_count = $stmt->get_result()->fetch_assoc()['unread'] ?? 0;
 }
 ?>
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal o grach</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+
+<!-- ✨ motyw ładowany dynamicznie -->
+<body class="theme-<?= htmlspecialchars($colorPreset) ?>">
 
 <nav class="navbar navbar-expand-lg shadow-sm">
   <div class="container">
@@ -87,12 +103,14 @@ if (isset($_SESSION['user_id'])) {
             </li>
           <?php endif; ?>
 
-          <!-- 🔔 Powiadomienia -->
+          <!-- Powiadomienia -->
           <li class="nav-item position-relative">
             <a href="<?= BASE_URL ?>/notifications.php" class="nav-link text-secondary">
-              <i class="bi bi-bell"></i> 
+              <i class="bi bi-bell"></i>
               <?php if ($notifications_count > 0): ?>
-                <span class="badge bg-danger ms-1"><?= $notifications_count ?></span>
+                <span class="badge bg-danger rounded-circle position-absolute top-0 start-100 translate-middle">
+                  <?= $notifications_count ?>
+                </span>
               <?php endif; ?>
             </a>
           </li>

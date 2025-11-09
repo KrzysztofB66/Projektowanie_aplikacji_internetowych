@@ -17,83 +17,75 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
 // --- Include DB ---
 include_once ROOT_PATH . '/db.php';
 
+// --- Pobierz listę kategorii ---
+$categories = [];
+$result = $conn->query("SELECT id, name FROM categories ORDER BY name ASC");
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $categories[] = $row;
+    }
+}
+
 // --- Handle form submission ---
+$message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title']);
     $description = trim($_POST['description']);
-    $image = trim($_POST['image']);
+    $genre = trim($_POST['genre']);
+    $developer = trim($_POST['developer']);
+    $release_date = trim($_POST['release_date']);
+    $category_id = intval($_POST['category_id']);
 
-    if ($title && $description && $image) {
-        $stmt = $conn->prepare("INSERT INTO games (title, description, image) VALUES (?, ?, ?)");
-        $stmt->bind_param("sss", $title, $description, $image);
+    $imagePath = '';
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
+        $targetDir = ROOT_PATH . "/uploads/";
+        if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+        $imageName = uniqid() . "_" . basename($_FILES['image']['name']);
+        $targetFile = $targetDir . $imageName;
+        move_uploaded_file($_FILES['image']['tmp_name'], $targetFile);
+        $imagePath = "uploads/" . $imageName; // ścieżka względna
+    }
+
+    if ($title && $description && $imagePath && $category_id) {
+        $stmt = $conn->prepare("INSERT INTO games (title, description, genre, developer, release_date, image, category_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
+        $stmt->bind_param("ssssssi", $title, $description, $genre, $developer, $release_date, $imagePath, $category_id);
         $stmt->execute();
         $stmt->close();
 
-        // Redirect using BASE_URL (web-safe)
-        header("Location: " . BASE_URL . "/admin/add_game.php?success=1");
-        exit;
+        $message = "Gra została dodana pomyślnie!";
+    } else {
+        $message = "Wszystkie pola są wymagane!";
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Dodaj grę — Portal o grach</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
-<body>
 
 <div class="container mt-5">
     <h1 class="text-center mb-4">Dodaj nową grę</h1>
-    
-    <?php if (isset($_GET['success'])): ?>
-        <div class="alert alert-success text-center">Gra została dodana pomyślnie!</div>
+    <?php if ($message): ?>
+        <div class="alert alert-<?= strpos($message, 'pomyślnie') !== false ? 'success' : 'danger' ?> text-center"><?= $message ?></div>
     <?php endif; ?>
 
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="card p-4 shadow">
-                <form method="POST">
-                    <div class="mb-3">
-                        <label for="title" class="form-label">Tytuł gry</label>
-                        <input type="text" name="title" id="title" class="form-control"  required>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Opis</label>
-                        <textarea name="description" id="description" class="form-control" rows="5" required></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="image" class="form-label">URL obrazka</label>
-                        <input type="text" name="image" id="image" class="form-control" required>
-                    </div>
-                    
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="text" name="title" class="form-control mb-2" placeholder="Tytuł gry" required>
+                    <textarea name="description" class="form-control mb-2" rows="4" placeholder="Opis gry" required></textarea>
+                    <input type="text" name="genre" class="form-control mb-2" placeholder="Gatunek">
+                    <input type="text" name="developer" class="form-control mb-2" placeholder="Twórca / Wydawca">
+                    <input type="date" name="release_date" class="form-control mb-2">
+                    <select name="category_id" class="form-select mb-2" required>
+                        <option value="">-- Wybierz kategorię --</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input type="file" name="image" class="form-control mb-3" accept="image/*" required>
                     <button type="submit" class="btn btn-primary w-100">Dodaj grę</button>
                 </form>
             </div>
         </div>
     </div>
-
-    <?php if (!empty($_POST['title'])): ?>
-    <div class="row justify-content-center mt-4">
-        <div class="col-md-4 mb-4">
-            <div class="card bg-secondary text-white shadow">
-                <img src="<?= htmlspecialchars($_POST['image']) ?>" class="card-img-top" alt="<?= htmlspecialchars($_POST['title']) ?>">
-                <div class="card-body">
-                    <h5 class="card-title"><?= htmlspecialchars($_POST['title']) ?></h5>
-                    <p class="card-text"><?= htmlspecialchars($_POST['description']) ?></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <?php endif; ?>
 </div>
 
 <?php include_once ROOT_PATH . '/includes/footer.php'; ?>
-
-</body>
-</html>

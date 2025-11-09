@@ -9,50 +9,64 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 if (!isset($_GET['id'])) die("Brak ID gry!");
 $id = (int)$_GET['id'];
 
-$result = $conn->prepare("SELECT * FROM games WHERE id = ?");
-$result->bind_param("i", $id);
-$result->execute();
-$game = $result->get_result()->fetch_assoc();
+// Pobierz grę
+$stmt = $conn->prepare("SELECT * FROM games WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$game = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
 if (!$game) die("Nie znaleziono gry!");
 
-$message = '';
+// Pobierz kategorie
+$categories = [];
+$result = $conn->query("SELECT id, name FROM categories ORDER BY name ASC");
+while ($row = $result->fetch_assoc()) $categories[] = $row;
 
+$message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = $_POST['title'];
+    $description = $_POST['description'];
     $genre = $_POST['genre'];
     $developer = $_POST['developer'];
     $release_date = $_POST['release_date'];
-    $description = $_POST['description'];
+    $category_id = intval($_POST['category_id']);
 
     $imagePath = $game['image'];
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
         $targetDir = "../uploads/";
+        if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
         $imageName = uniqid() . "_" . basename($_FILES['image']['name']);
         $targetFile = $targetDir . $imageName;
         move_uploaded_file($_FILES['image']['tmp_name'], $targetFile);
-        $imagePath = $targetFile;
+        $imagePath = "uploads/" . $imageName;
     }
 
-    $stmt = $conn->prepare("UPDATE games SET title=?, genre=?, developer=?, release_date=?, description=?, image=? WHERE id=?");
-    $stmt->bind_param("ssssssi", $title, $genre, $developer, $release_date, $description, $imagePath, $id);
+    $stmt = $conn->prepare("UPDATE games SET title=?, description=?, genre=?, developer=?, release_date=?, category_id=?, image=? WHERE id=?");
+    $stmt->bind_param("sssssssi", $title, $description, $genre, $developer, $release_date, $category_id, $imagePath, $id);
     $stmt->execute();
+    $stmt->close();
 
-    $message = "✅ Zaktualizowano dane gry!";
-    $game = array_merge($game, $_POST, ['image' => $imagePath]);
+    $message = "Zaktualizowano dane gry!";
+    $game = array_merge($game, $_POST, ['image' => $imagePath, 'category_id' => $category_id]);
 }
 ?>
 
 <div class="container mt-5">
-    <h2 class=" mb-3">Edytuj grę</h2>
+    <h2 class="mb-3">Edytuj grę</h2>
     <?php if ($message): ?><div class="alert alert-success"><?= $message ?></div><?php endif; ?>
 
     <form method="POST" enctype="multipart/form-data">
         <input type="text" name="title" class="form-control mb-2" value="<?= htmlspecialchars($game['title']) ?>" required>
-        <input type="text" name="genre" class="form-control mb-2" value="<?= htmlspecialchars($game['genre']) ?>" required>
-        <input type="text" name="developer" class="form-control mb-2" value="<?= htmlspecialchars($game['developer']) ?>" required>
-        <input type="date" name="release_date" class="form-control mb-2" value="<?= htmlspecialchars($game['release_date']) ?>" required>
         <textarea name="description" class="form-control mb-2" rows="4"><?= htmlspecialchars($game['description']) ?></textarea>
+        <input type="text" name="genre" class="form-control mb-2" value="<?= htmlspecialchars($game['genre']) ?>">
+        <input type="text" name="developer" class="form-control mb-2" value="<?= htmlspecialchars($game['developer']) ?>">
+        <input type="date" name="release_date" class="form-control mb-2" value="<?= htmlspecialchars($game['release_date']) ?>">
+        <select name="category_id" class="form-select mb-2">
+            <?php foreach ($categories as $cat): ?>
+                <option value="<?= $cat['id'] ?>" <?= $cat['id'] == $game['category_id'] ? 'selected' : '' ?>><?= htmlspecialchars($cat['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
 
         <div class="mb-3">
             <label>Obecny obrazek:</label><br>

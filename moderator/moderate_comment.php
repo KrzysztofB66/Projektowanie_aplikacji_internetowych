@@ -20,7 +20,7 @@ if (!isset($_GET['id'])) {
 
 $comment_id = (int)$_GET['id'];
 
-// Pobierz komentarz i grę
+// --- Pobierz komentarz i grę ---
 $query = "
     SELECT c.*, g.genre, g.title, g.category_id, u.id AS user_id, u.username
     FROM comments c
@@ -40,7 +40,7 @@ if (!$comment) {
     exit;
 }
 
-// Sprawdź, czy moderator ma przypisaną kategorię
+// --- Sprawdź, czy moderator ma przypisaną kategorię ---
 $check = $conn->prepare("SELECT 1 FROM moderator_categories WHERE moderator_id = ? AND category_id = ?");
 $check->bind_param("ii", $moderator_id, $comment['category_id']);
 $check->execute();
@@ -54,6 +54,9 @@ if (!$allowed) {
 }
 
 // --- Obsługa formularza ---
+$flash_message = '';
+$flash_class = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'];
     $reply = trim($_POST['reply']);
@@ -78,11 +81,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         INSERT INTO events (user_id, actor_id, type, object_id, message)
         VALUES (?, ?, ?, ?, ?)
     ");
-    // Poprawny bind_param: "iisis" (bez spacji!)
     $insert_event->bind_param("iisis", $comment['user_id'], $moderator_id, $event_type, $comment_id, $message);
     $insert_event->execute();
 
-    // --- Jeśli moderator dodał odpowiedź, zapisz ją jako osobne zdarzenie ---
+    // --- Odpowiedź moderatora ---
     if (!empty($reply)) {
         $reply_event = $conn->prepare("
             INSERT INTO events (user_id, actor_id, type, object_id, message)
@@ -92,16 +94,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $reply_event->execute();
     }
 
-    echo "<div class='container mt-5'>
-            <div class='alert alert-success text-center'>
-                Komentarz został <strong>" . ($action === 'approve' ? 'zatwierdzony' : 'odrzucony') . "</strong>.
-            </div>
-            <div class='text-center'>
-                <a href='" . BASE_URL . "/moderator/comments.php' class='btn btn-primary'>Powrót do komentarzy</a>
-            </div>
-          </div>";
-    include ROOT_PATH . '/includes/footer.php';
-    exit;
+    // --- Flash message ---
+    $flash_message = "Komentarz został " . ($action === 'approve' ? 'zatwierdzony' : 'odrzucony') . ".";
+    $flash_class = ($action === 'approve') ? 'alert-success' : 'alert-danger';
 }
 ?>
 
@@ -117,6 +112,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <div class="container mt-5">
     <h3 class="mb-4 text-center">Moderacja komentarza</h3>
+
+    <!-- Alert po akcji -->
+    <?php if (!empty($flash_message)): ?>
+    <div class="alert <?= $flash_class ?> alert-dismissible fade show" role="alert">
+        <?= htmlspecialchars($flash_message) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <script>
+        // Automatyczne przekierowanie po 2 sekundach
+        setTimeout(function(){
+            window.location.href = '<?= BASE_URL ?>/moderator/comments.php';
+        }, 2000);
+    </script>
+    <?php endif; ?>
 
     <div class="card shadow-sm">
         <div class="card-body">
@@ -138,6 +148,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<?php include ROOT_PATH . '/includes/footer.php'; ?>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

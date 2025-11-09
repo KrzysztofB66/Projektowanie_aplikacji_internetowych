@@ -45,13 +45,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Rejestracja użytkownika</h2>
+    
+<div class="login-container">
+    <div class="login-image"></div>
+    
 
     <?php if ($message): ?>
         <div class="alert alert-warning text-center"><?= htmlspecialchars($message) ?></div>
     <?php endif; ?>
-
+    <div class="login-form">
+    <h2 class="text-center mb-4">Rejestracja użytkownika</h2>
     <form method="POST" class="mx-auto" style="max-width:400px;">
         <div class="mb-3">
             <label class="form-label">Nazwa użytkownika:</label>
@@ -71,10 +74,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <button type="submit" class="btn btn-primary w-100">Zarejestruj</button>
     </form>
-
     <div class="text-center mt-3">
         <a href="login.php" class="text-info">Zaloguj się</a>
     </div>
+    </div>
+    
 </div>
 </body>
 </html>

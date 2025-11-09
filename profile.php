@@ -1,5 +1,5 @@
-<?php include 'includes/header.php'; ?>
 <?php
+include 'includes/header.php';
 include 'db.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -9,6 +9,15 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 $username = $_SESSION['username'];
+
+// Pobierz motyw użytkownika
+$sql = "SELECT color_preset FROM users WHERE id = ?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$result = $stmt->get_result();
+$user = $result->fetch_assoc();
+$colorPreset = $user['color_preset'] ?? 'default';
 
 // Pobierz ulubione gry użytkownika
 $sql = "SELECT g.id, g.title, g.image, g.genre 
@@ -29,7 +38,7 @@ $favorites = $stmt->get_result();
     <link rel="stylesheet" href="css/style.css"> 
 </head>
 
-<body >
+<body class="theme-<?= htmlspecialchars($colorPreset) ?>">
 <div class="container mt-5">
     <h2 class="mb-4">Witaj, <?= htmlspecialchars($username) ?>!</h2>
 
@@ -53,7 +62,21 @@ $favorites = $stmt->get_result();
         <?php endif; ?>
     </div>
 
-    <a href="index.php" class="btn btn-secondary mt-3">Powrót</a>
+    <hr>
+    <h4>Ustawienia profilu</h4>
+    <form method="post" action="update_color.php" class="mt-3">
+        <div class="mb-3">
+            <label for="color_preset" class="form-label">Wybierz kolor motywu:</label>
+            <select name="color_preset" id="color_preset" class="form-select" style="max-width: 300px;">
+                <option value="default" <?= $colorPreset === 'default' ? 'selected' : '' ?>>Domyślny (fioletowy)</option>
+                <option value="red" <?= $colorPreset === 'red' ? 'selected' : '' ?>>Czerwony</option>
+                <option value="green" <?= $colorPreset === 'green' ? 'selected' : '' ?>>Zielony</option>
+                <option value="blue" <?= $colorPreset === 'blue' ? 'selected' : '' ?>>Niebieski</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Zapisz</button>
+    </form>
+
 </div>
 </body>
 </html>
