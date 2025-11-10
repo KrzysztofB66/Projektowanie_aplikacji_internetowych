@@ -15,11 +15,8 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
 
 include_once ROOT_PATH . '/db.php';
 
-
-// Folder where images will be stored
 $uploadDir = '../uploads/gallery/';
 
-// Make sure folder exists
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
@@ -33,12 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $originalName = $_FILES['image_file']['name'];
         $fileExtension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
-        // Dozwolone rozszerzenia (dla bezpieczeństwa)
         $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         if (!in_array($fileExtension, $allowedExtensions)) {
             $error = "Nieprawidłowy format pliku.";
         } else {
-            // Generuj unikalną nazwę pliku
             $uniqueFileName = uniqid('img_', true) . '.' . $fileExtension;
             $targetPath = $uploadDir . $uniqueFileName;
 
@@ -60,19 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dodaj zdjęcie do slajdera</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
 <body>
 
 <div class="container mt-5">
-  <h2 class="text-info mb-3">Dodaj zdjęcie</h2>
+  <h2 class=" mb-3">Dodaj zdjęcie</h2>
 
   <?php if (!empty($success)): ?>
     <div class="alert alert-success"><?= $success ?></div>
@@ -88,6 +74,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </form>
 </div>
 </body>
-</html>
 <?php include '../includes/footer.php'; ?>
 

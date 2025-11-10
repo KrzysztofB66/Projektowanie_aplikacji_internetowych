@@ -17,12 +17,10 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows > 0) {
-    // usuń z ulubionych
     $stmt = $conn->prepare("DELETE FROM favorites WHERE user_id = ? AND game_id = ?");
     $stmt->bind_param("ii", $user_id, $game_id);
     $stmt->execute();
 } else {
-    // dodaj do ulubionych
     $stmt = $conn->prepare("INSERT INTO favorites (user_id, game_id) VALUES (?, ?)");
     $stmt->bind_param("ii", $user_id, $game_id);
     $stmt->execute();

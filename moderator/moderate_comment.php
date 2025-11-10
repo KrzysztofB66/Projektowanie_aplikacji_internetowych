@@ -100,20 +100,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Moderacja komentarza</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
+
 <body>
 
 <div class="container mt-5">
-    <h3 class="mb-4 text-center">Moderacja komentarza</h3>
+    <h2 class="mb-4 text-center">Moderacja komentarza</h2>
 
-    <!-- Alert po akcji -->
     <?php if (!empty($flash_message)): ?>
     <div class="alert <?= $flash_class ?> alert-dismissible fade show" role="alert">
         <?= htmlspecialchars($flash_message) ?>
@@ -121,7 +113,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
-        // Automatyczne przekierowanie po 2 sekundach
         setTimeout(function(){
             window.location.href = '<?= BASE_URL ?>/moderator/comments.php';
         }, 2000);
@@ -150,4 +141,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-</html>

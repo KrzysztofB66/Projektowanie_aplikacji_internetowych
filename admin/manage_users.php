@@ -1,12 +1,10 @@
 <?php
-// --- Safe paths ---
 if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
 if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 
 include_once ROOT_PATH . '/includes/header.php';
 include_once ROOT_PATH . '/db.php';
 
-// --- Access control ---
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo "<div class='container mt-5 text-center'>
             <div class='alert alert-danger shadow-sm'>Brak dostępu! Tylko administrator ma uprawnienia do tej sekcji.</div>
@@ -14,8 +12,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     include_once ROOT_PATH . '/includes/footer.php';
     exit;
 }
-
-// --- Handle Add User ---
+// dodaj użytkownika
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
     $username = trim($_POST['username']);
     $password = trim($_POST['password']);
@@ -31,10 +28,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
     exit;
 }
 
-// --- Handle Delete User ---
+// usuń użytkownika
 if (isset($_GET['delete'])) {
     $id = intval($_GET['delete']);
-    if ($id !== $_SESSION['user_id']) { // prevent self-delete
+    if ($id !== $_SESSION['user_id']) { 
         $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
         $stmt->bind_param('i', $id);
         $stmt->execute();
@@ -43,28 +40,17 @@ if (isset($_GET['delete'])) {
     exit;
 }
 
-// --- Fetch all users ---
 $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
 ?>
 
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Zarządzanie użytkownikami — Portal o grach</title>
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
 <body>
 
 <div class="container mt-5">
     <div class="card shadow p-4 mb-4">
-        <h1 class="text-center text-info mb-4">Zarządzanie użytkownikami</h1>
+        <h1 class="text-center mb-4">Zarządzanie użytkownikami</h1>
         
         <!-- ADD USER FORM -->
-        <h4 class="text-info mb-3">Dodaj nowego użytkownika</h4>
+        <h4 class="mb-3">Dodaj nowego użytkownika</h4>
         <form method="POST" class="row g-3">
             <div class="col-md-4">
                 <input type="text" name="username" class="form-control" placeholder="Nazwa użytkownika" required>
@@ -134,6 +120,6 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
     </div>
 </div>
 
-<?php include_once ROOT_PATH . '/includes/footer.php'; ?>
+
 </body>
-</html>
+<?php include_once ROOT_PATH . '/includes/footer.php'; ?>

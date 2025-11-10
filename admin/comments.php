@@ -2,7 +2,6 @@
 include '../db.php';
 include '../includes/header.php';
 
-// --- Sprawdzenie uprawnień ---
 if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'moderator'])) {
     echo "<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator lub admin ma dostęp do tej strony.</div>";
     include '../includes/footer.php';
@@ -12,7 +11,6 @@ if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'moderat
 $role = $_SESSION['role'];
 $user_id = $_SESSION['user_id'];
 
-// --- Obsługa akcji ---
 if (isset($_GET['approve'])) {
     $id = (int)$_GET['approve'];
     $conn->query("UPDATE comments SET status = 'approved' WHERE id = $id");
@@ -26,7 +24,6 @@ if (isset($_GET['delete'])) {
     $conn->query("DELETE FROM comments WHERE id = $id");
 }
 
-// --- Filtr kategorii moderatora ---
 $category_filter = '';
 if ($role === 'moderator') {
     $cat_result = $conn->query("SELECT id FROM categories WHERE moderator_id = $user_id");
@@ -38,22 +35,19 @@ if ($role === 'moderator') {
         $ids_str = implode(',', $category_ids);
         $category_filter = "AND g.category_id IN ($ids_str)";
     } else {
-        $category_filter = "AND 0"; // brak przypisanych kategorii
+        $category_filter = "AND 0";
     }
 }
 
-// --- Paginacja ---
 $per_page = 5;
 
-// Pending
 $page_pending = isset($_GET['page_pending']) ? max(1, (int)$_GET['page_pending']) : 1;
 $offset_pending = ($page_pending-1)*$per_page;
 
-// Done
 $page_done = isset($_GET['page_done']) ? max(1, (int)$_GET['page_done']) : 1;
 $offset_done = ($page_done-1)*$per_page;
 
-// --- Komentarze oczekujące ---
+// oczekujące
 $sql_pending = "SELECT c.id, c.content, c.status, c.created_at, g.title AS game_title, u.username
                 FROM comments c
                 JOIN games g ON c.game_id = g.id
@@ -66,7 +60,7 @@ $pending_comments = $conn->query($sql_pending);
 $total_pending = $conn->query("SELECT COUNT(*) as total FROM comments c JOIN games g ON c.game_id=g.id WHERE c.status='pending' $category_filter")->fetch_assoc()['total'];
 $total_pages_pending = ceil($total_pending/$per_page);
 
-// --- Komentarze zatwierdzone / odrzucone ---
+// zatwierdzone / odrzucone
 $sql_done = "SELECT c.id, c.content, c.status, c.created_at, g.title AS game_title, u.username
              FROM comments c
              JOIN games g ON c.game_id = g.id
@@ -89,7 +83,7 @@ $total_pages_done = ceil($total_done/$per_page);
 </head>
 <body>
 <div class="container mt-5">
-    <h3 class="mb-4 text-info">Komentarze oczekujące</h3>
+    <h2 class="mb-4">Komentarze oczekujące</h3>
     <div class="table-responsive">
         <table class="table table-dark table-bordered table-hover align-middle">
             <thead>
@@ -125,7 +119,6 @@ $total_pages_done = ceil($total_done/$per_page);
         </table>
     </div>
 
-    <!-- Paginacja pending -->
     <?php if ($total_pages_pending > 1): ?>
         <nav>
             <ul class="pagination justify-content-center">
@@ -140,7 +133,7 @@ $total_pages_done = ceil($total_done/$per_page);
 </div>
 
 <div class="container mt-5">
-    <h3 class="mb-4">Komentarze zatwierdzone / odrzucone</h3>
+    <h2 class="mb-4">Komentarze zatwierdzone / odrzucone</h3>
     <div class="table-responsive">
         <table class="table table-dark table-bordered table-hover align-middle">
             <thead >
@@ -191,8 +184,6 @@ $total_pages_done = ceil($total_done/$per_page);
         </nav>
     <?php endif; ?>
 </div>
+</body>
 
 <?php include '../includes/footer.php'; ?>
-
-</body>
-</html>

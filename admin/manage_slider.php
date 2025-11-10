@@ -15,7 +15,7 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
 
 include_once ROOT_PATH . '/db.php';
 
-// --- Add image to slider ---
+// dodawanie zdjęcia
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_slider'])) {
     $gallery_id = (int)$_POST['gallery_id'];
 
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_slider'])) {
     $stmt->close();
 }
 
-// --- Remove image from slider ---
+// usuwanie zdjęcia
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_from_slider'])) {
     $gallery_id = (int)$_POST['gallery_id'];
     $stmt = $conn->prepare("DELETE FROM slider WHERE gallery_id = ?");
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_from_slider'])
     $stmt->execute();
     $stmt->close();
 
-    // 🔄 Reorder positions after removal
+    // zmiana pozycjii
     $result = $conn->query("SELECT id FROM slider ORDER BY position ASC");
     $new_pos = 1;
     while ($row = $result->fetch_assoc()) {
@@ -46,7 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_from_slider'])
     }
 }
 
-// --- Update position manually ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_position'])) {
     $gallery_id = (int)$_POST['gallery_id'];
     $new_position = (int)$_POST['position'];
@@ -58,12 +57,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_position'])) {
     $stmt->close();
 }
 
-// --- Move up / down using POST (swap with neighbor) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['move_direction']) && isset($_POST['gallery_id'])) {
     $gallery_id = (int)$_POST['gallery_id'];
-    $direction = $_POST['move_direction']; // 'up' or 'down'
+    $direction = $_POST['move_direction'];
 
-    // get current position
     $stmt = $conn->prepare("SELECT position FROM slider WHERE gallery_id = ?");
     $stmt->bind_param('i', $gallery_id);
     $stmt->execute();
@@ -83,7 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['move_direction']) && 
             $neighborId = (int)$neighbor['gallery_id'];
             $neighborPos = (int)$neighbor['position'];
 
-            // swap positions in a safe way
             $stmt1 = $conn->prepare("UPDATE slider SET position = ? WHERE gallery_id = ?");
             $stmt1->bind_param('ii', $neighborPos, $gallery_id);
             $stmt1->execute();
@@ -98,7 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['move_direction']) && 
     $stmt->close();
 }
 
-// --- Fetch images with slider position ---
 $images = $conn->query("
     SELECT g.*, s.position 
     FROM gallery g 
@@ -106,18 +101,10 @@ $images = $conn->query("
     ORDER BY (s.position IS NULL), s.position ASC, g.id ASC
 ");
 ?>
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zarządzaj slajderem</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
+
 <body>
 <div class="container mt-5">
-  <h2 class="text-info mb-4">Zarządzanie sliderem</h2>
+  <h2 class="mb-4">Zarządzanie sliderem</h2>
   <div class="row">
     <?php while ($img = $images->fetch_assoc()): ?>
       <div class="col-md-4 mb-3">
@@ -163,4 +150,4 @@ $images = $conn->query("
   </div>
 </div>
 </body>
-</html>
+<?php include_once ROOT_PATH . '/includes/footer.php'; ?>

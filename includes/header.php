@@ -24,10 +24,8 @@ if (isset($_SESSION['user_id'])) {
     $cart_count = $result['total'] ?? 0;
 }
 
-// --- Pobranie motywu użytkownika ---
 $colorPreset = $_SESSION['color_preset'] ?? 'default';
 
-// --- Liczba komentarzy oczekujących dla moderatora ---
 $pending_count = 0;
 if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'moderator') {
     $moderator_id = $_SESSION['user_id'];
@@ -51,7 +49,6 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'moderator') {
     }
 }
 
-// --- Licznik powiadomień dla zalogowanego użytkownika ---
 $notifications_count = 0;
 if (isset($_SESSION['user_id'])) {
     $uid = $_SESSION['user_id'];
@@ -72,7 +69,6 @@ if (isset($_SESSION['user_id'])) {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 
-<!-- motyw ładowany dynamicznie -->
 <body class="theme-<?= htmlspecialchars($colorPreset) ?>">
 
 <nav class="navbar navbar-expand-lg shadow-sm">
@@ -112,7 +108,7 @@ if (isset($_SESSION['user_id'])) {
             
           <?php endif; ?>
 
-          <!-- Powiadomienia -->
+          <!--powiadomienia-->
           <li class="nav-item">
             <a href="<?= BASE_URL ?>/notifications.php" class="nav-link text-secondary position-relative">
               <i class="bi bi-bell"></i>

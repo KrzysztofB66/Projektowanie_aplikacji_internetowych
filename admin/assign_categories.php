@@ -6,23 +6,18 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko administrator może tu wejść.</div>");
 }
 
-// --- Pobranie wszystkich moderatorów ---
 $moderators = $conn->query("SELECT id, username FROM users WHERE role='moderator' ORDER BY username ASC");
 
-// --- Pobranie wszystkich kategorii ---
 $categories = $conn->query("SELECT id, name FROM categories ORDER BY name ASC");
 
-// --- Obsługa formularza ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $moderator_id = (int)$_POST['moderator_id'];
     $category_ids = isset($_POST['category_ids']) ? $_POST['category_ids'] : [];
 
-    // Usuń wszystkie przypisania moderatora
     $stmt_del = $conn->prepare("DELETE FROM moderator_categories WHERE moderator_id=?");
     $stmt_del->bind_param("i", $moderator_id);
     $stmt_del->execute();
 
-    // Dodaj nowe przypisania
     $stmt_ins = $conn->prepare("INSERT INTO moderator_categories (moderator_id, category_id) VALUES (?, ?)");
     foreach ($category_ids as $cat_id) {
         $cat_id = (int)$cat_id;
@@ -34,16 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Zarządzanie użytkownikami — Portal o grach</title>
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
 <body>
 <div class="container mt-5">
     <h2>Przypisywanie kategorii moderatorom</h2>
@@ -78,4 +63,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php include '../includes/footer.php'; ?>
 
 </body>
-</html>
+

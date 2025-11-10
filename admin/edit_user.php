@@ -5,18 +5,16 @@ if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_interneto
 include_once ROOT_PATH . '/includes/header.php';
 include_once ROOT_PATH . '/db.php';
 
-// --- Access control ---
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     die("<div class='container mt-5 text-center'>
             <div class='alert alert-danger shadow-sm'>Brak dostępu! Tylko administrator ma uprawnienia do tej sekcji.</div>
          </div>");
 }
 
-// --- Sprawdź ID użytkownika ---
 if (!isset($_GET['id'])) die("Brak ID użytkownika!");
 $id = intval($_GET['id']);
 
-// --- Pobierz dane użytkownika ---
+
 $stmt = $conn->prepare("SELECT id, username, role FROM users WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
@@ -25,7 +23,6 @@ $stmt->close();
 
 if (!$user) die("Nie znaleziono użytkownika!");
 
-// --- Obsługa formularza ---
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username']);

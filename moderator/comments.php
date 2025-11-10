@@ -5,14 +5,13 @@ if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_interneto
 include_once ROOT_PATH . '/includes/header.php';
 include_once ROOT_PATH . '/db.php';
 
-// --- Sprawdzenie roli ---
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'moderator') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator może tu wejść.</div>");
 }
 
 $moderator_id = $_SESSION['user_id'];
 
-// --- Pobranie kategorii przypisanych do moderatora ---
+// kategorie przypisane do moderatora
 $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
 $stmt->bind_param("i", $moderator_id);
 $stmt->execute();
@@ -30,18 +29,18 @@ if (empty($cat_ids)) {
 
 $in = implode(',', $cat_ids);
 
-// --- Paginacja po 5 ---
+
 $per_page = 5;
 
-// Pending
+// pending
 $page_pending = isset($_GET['page_pending']) ? max(1,(int)$_GET['page_pending']) : 1;
 $offset_pending = ($page_pending-1)*$per_page;
 
-// Done
+// done
 $page_done = isset($_GET['page_done']) ? max(1,(int)$_GET['page_done']) : 1;
 $offset_done = ($page_done-1)*$per_page;
 
-// --- Pobranie komentarzy pending ---
+// komentarze pending 
 $sql_pending = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
                 FROM comments c
                 JOIN users u ON c.user_id = u.id
@@ -51,7 +50,7 @@ $sql_pending = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.ti
                 LIMIT $per_page OFFSET $offset_pending";
 $pending_comments = $conn->query($sql_pending);
 
-// --- Całkowita liczba komentarzy pending ---
+// liczba komentarzy pending 
 $sql_pending_count = "SELECT COUNT(*) as total
                       FROM comments c
                       JOIN games g ON c.game_id = g.id
@@ -59,7 +58,7 @@ $sql_pending_count = "SELECT COUNT(*) as total
 $total_pending = $conn->query($sql_pending_count)->fetch_assoc()['total'];
 $total_pages_pending = ceil($total_pending / $per_page);
 
-// --- Pobranie komentarzy approved/rejected ---
+// pobranie komentarzy approved/rejected 
 $sql_done = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
              FROM comments c
              JOIN users u ON c.user_id = u.id
@@ -69,7 +68,7 @@ $sql_done = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
              LIMIT $per_page OFFSET $offset_done";
 $done_comments = $conn->query($sql_done);
 
-// --- Całkowita liczba komentarzy done ---
+// liczba komentarzy done 
 $sql_done_count = "SELECT COUNT(*) as total
                    FROM comments c
                    JOIN games g ON c.game_id = g.id
@@ -78,18 +77,11 @@ $total_done = $conn->query($sql_done_count)->fetch_assoc()['total'];
 $total_pages_done = ceil($total_done / $per_page);
 ?>
 
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Panel Moderatora — Zarządzanie komentarzami</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
-</head>
+
 <body>
 
 <div class="container mt-5">
-  <h3 class="mb-4">Komentarze do moderacji</h3>
+  <h2 class="mb-4">Komentarze do moderacji</h2>
   <table class="table table-dark table-bordered table-hover align-middle">
     <thead>
       <tr>
@@ -119,7 +111,6 @@ $total_pages_done = ceil($total_done / $per_page);
     </tbody>
   </table>
 
-  <!-- Paginacja pending -->
   <?php if ($total_pages_pending > 1): ?>
     <nav>
       <ul class="pagination justify-content-center">
@@ -134,7 +125,7 @@ $total_pages_done = ceil($total_done / $per_page);
 </div>
 
 <div class="container mt-5">
-  <h3 class="mb-4 mt-5">Komentarze zatwierdzone / odrzucone</h3>
+  <h2 class="mb-4 mt-5">Komentarze zatwierdzone / odrzucone</h2>
   <table class="table table-dark table-bordered table-hover align-middle">
     <thead>
       <tr>
@@ -168,7 +159,6 @@ $total_pages_done = ceil($total_done / $per_page);
     </tbody>
   </table>
 
-  <!-- Paginacja done -->
   <?php if ($total_pages_done > 1): ?>
     <nav>
       <ul class="pagination justify-content-center">
@@ -181,7 +171,6 @@ $total_pages_done = ceil($total_done / $per_page);
     </nav>
   <?php endif; ?>
 </div>
+</body>
 
 <?php include ROOT_PATH . '/includes/footer.php'; ?>
-</body>
-</html>

@@ -22,7 +22,6 @@ $result = $conn->query("SELECT * FROM games ORDER BY id DESC");
 <div class="container mt-5">
     <h2 class="mb-4 text-center">Panel Administratora</h2>
 
-    <!-- Nawigacja administratora -->
     <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
         <a href="add_game.php" class="btn btn-info">Dodaj nową grę</a>
         <a href="add_image.php" class="btn btn-info">Dodaj zdjęcie do galerii</a>
@@ -31,7 +30,6 @@ $result = $conn->query("SELECT * FROM games ORDER BY id DESC");
         <a href="assign_categories.php" class="btn btn-info">Ustal kategorię dla moderatora</a>
     </div>
 
-    <!-- Sekcja gier -->
     <h4 class="mb-3">Lista gier</h4>
 
     <?php if ($result->num_rows === 0): ?>
