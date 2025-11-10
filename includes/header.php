@@ -13,6 +13,17 @@ if (!defined('BASE_URL')) {
 
 include_once ROOT_PATH . '/db.php';
 
+$cart_count = 0;
+
+if (isset($_SESSION['user_id'])) {
+    $uid = $_SESSION['user_id'];
+    $stmt = $conn->prepare("SELECT SUM(quantity) AS total FROM cart_items WHERE user_id = ?");
+    $stmt->bind_param("i", $uid);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
+    $cart_count = $result['total'] ?? 0;
+}
+
 // --- Pobranie motywu użytkownika ---
 $colorPreset = $_SESSION['color_preset'] ?? 'default';
 
@@ -61,7 +72,7 @@ if (isset($_SESSION['user_id'])) {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 
-<!-- ✨ motyw ładowany dynamicznie -->
+<!-- motyw ładowany dynamicznie -->
 <body class="theme-<?= htmlspecialchars($colorPreset) ?>">
 
 <nav class="navbar navbar-expand-lg shadow-sm">
@@ -86,32 +97,45 @@ if (isset($_SESSION['user_id'])) {
 
           <?php if ($_SESSION['role'] === 'admin'): ?>
             <li class="nav-item">
-              <a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link text-warning">Panel admina</a>
+              <a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link ">Panel admina</a>
             </li>
             <li class="nav-item">
-              <a href="<?= BASE_URL ?>/admin/comments.php" class="nav-link text-warning">Komentarze</a>
+              <a href="<?= BASE_URL ?>/admin/comments.php" class="nav-link ">Komentarze</a>
             </li>
 
           <?php elseif ($_SESSION['role'] === 'moderator'): ?>
             <li class="nav-item position-relative">
-              <a href="<?= BASE_URL ?>/moderator/comments.php" class="nav-link text-info">
-                Komentarze
-                <?php if ($pending_count > 0): ?>
-                  <span class="badge bg-danger ms-1"><?= $pending_count ?></span>
-                <?php endif; ?>
+              <a href="<?= BASE_URL ?>/moderator/dashboard.php" class="nav-link ">
+                Panel moderatora
               </a>
             </li>
+            
           <?php endif; ?>
 
           <!-- Powiadomienia -->
-          <li class="nav-item position-relative">
-            <a href="<?= BASE_URL ?>/notifications.php" class="nav-link text-secondary">
+          <li class="nav-item">
+            <a href="<?= BASE_URL ?>/notifications.php" class="nav-link text-secondary position-relative">
               <i class="bi bi-bell"></i>
               <?php if ($notifications_count > 0): ?>
                 <span class="badge bg-danger rounded-circle position-absolute top-0 start-100 translate-middle">
                   <?= $notifications_count ?>
                 </span>
               <?php endif; ?>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link position-relative" href="<?= BASE_URL ?>/cart.php">
+              Koszyk
+              <?php if ($cart_count > 0): ?>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                  <?= $cart_count ?>
+              </span>
+              <?php endif; ?>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link position-relative" href="<?= BASE_URL ?>/orders.php">
+              Moje zamówienia
             </a>
           </li>
 

@@ -74,6 +74,12 @@ $comments = $stmt->get_result();
                     <input type="hidden" name="game_id" value="<?= $game_id ?>">
                     <button type="submit" class="btn btn-primary">Dodaj / Usuń z ulubionych</button>
                 </form>
+                <form method="post" action="<?= BASE_URL ?>/add_to_cart.php" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="game_id" value="<?= $game['id'] ?>">
+                    <input type="number" name="quantity" min="1" value="1" class="form-control" style="width: 80px;">
+                    <button type="submit" class="btn btn-primary">🛒 Dodaj</button>
+                </form>
+
             <?php else: ?>
                 <p class="text-warning mt-3">
                     Zaloguj się, aby dodać do ulubionych.
