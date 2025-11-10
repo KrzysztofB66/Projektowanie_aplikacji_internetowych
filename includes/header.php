@@ -27,27 +27,32 @@ if (isset($_SESSION['user_id'])) {
 $colorPreset = $_SESSION['color_preset'] ?? 'default';
 
 $pending_count = 0;
-if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'moderator') {
-    $moderator_id = $_SESSION['user_id'];
-    
-    $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
-    $stmt->bind_param("i", $moderator_id);
-    $stmt->execute();
-    $res = $stmt->get_result();
-    $cat_ids = [];
-    while ($r = $res->fetch_assoc()) {
-        $cat_ids[] = $r['category_id'];
-    }
+if (isset($_SESSION['user_id'], $_SESSION['role']) && in_array($_SESSION['role'], ['moderator', 'admin'])) {
+    $user_id = $_SESSION['user_id'];
 
-    if (!empty($cat_ids)) {
-        $in = implode(',', $cat_ids);
-        $sql = "SELECT COUNT(*) as total 
-                FROM comments c 
-                JOIN games g ON c.game_id = g.id 
-                WHERE c.status = 'pending' AND g.category_id IN ($in)";
+    if ($_SESSION['role'] === 'moderator') {
+        $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
+        $stmt->bind_param("i", $user_id);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $cat_ids = [];
+        while ($r = $res->fetch_assoc()) {
+            $cat_ids[] = $r['category_id'];
+        }
+        if (!empty($cat_ids)) {
+            $in = implode(',', $cat_ids);
+            $sql = "SELECT COUNT(*) as total 
+                    FROM comments c 
+                    JOIN games g ON c.game_id = g.id 
+                    WHERE c.status = 'pending' AND g.category_id IN ($in)";
+            $pending_count = $conn->query($sql)->fetch_assoc()['total'];
+        }
+    } elseif ($_SESSION['role'] === 'admin') {
+        $sql = "SELECT COUNT(*) as total FROM comments WHERE status = 'pending'";
         $pending_count = $conn->query($sql)->fetch_assoc()['total'];
     }
 }
+
 
 $notifications_count = 0;
 if (isset($_SESSION['user_id'])) {
@@ -96,13 +101,26 @@ if (isset($_SESSION['user_id'])) {
               <a href="<?= BASE_URL ?>/admin/dashboard.php" class="nav-link ">Panel admina</a>
             </li>
             <li class="nav-item">
-              <a href="<?= BASE_URL ?>/admin/comments.php" class="nav-link ">Komentarze</a>
+              <a href="<?= BASE_URL ?>/admin/comments.php" class="nav-link ">
+                Komentarze
+                <?php if ($pending_count > 0): ?>
+                  <span class="badge bg-danger rounded-circle position-absolute top-2  translate-middle">
+                    <?= $pending_count ?>
+                  </span>
+                <?php endif; ?>
+              </a>
+
             </li>
 
           <?php elseif ($_SESSION['role'] === 'moderator'): ?>
             <li class="nav-item position-relative">
               <a href="<?= BASE_URL ?>/moderator/dashboard.php" class="nav-link ">
                 Panel moderatora
+                <?php if ($pending_count > 0): ?>
+                  <span class="badge bg-danger rounded-circle position-absolute top-1 start-100 translate-middle">
+                    <?= $pending_count ?>
+                  </span>
+                <?php endif; ?>
               </a>
             </li>
             
@@ -113,7 +131,7 @@ if (isset($_SESSION['user_id'])) {
             <a href="<?= BASE_URL ?>/notifications.php" class="nav-link text-secondary position-relative">
               <i class="bi bi-bell"></i>
               <?php if ($notifications_count > 0): ?>
-                <span class="badge bg-danger rounded-circle position-absolute top-0 start-100 translate-middle">
+                <span class="badge bg-danger rounded-circle position-absolute top-1 start-100 translate-middle">
                   <?= $notifications_count ?>
                 </span>
               <?php endif; ?>
@@ -123,7 +141,7 @@ if (isset($_SESSION['user_id'])) {
             <a class="nav-link position-relative" href="<?= BASE_URL ?>/cart.php">
               Koszyk
               <?php if ($cart_count > 0): ?>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                <span class="position-absolute top-1 start-100 translate-middle badge rounded-circle bg-danger">
                   <?= $cart_count ?>
               </span>
               <?php endif; ?>
