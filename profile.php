@@ -10,16 +10,15 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $username = $_SESSION['username'];
 
-// Pobierz motyw użytkownika
-$sql = "SELECT color_preset FROM users WHERE id = ?";
+$sql = "SELECT username, email, street, house_number, city, postal_code, phone, color_preset, created_at 
+        FROM users WHERE id = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
-$result = $stmt->get_result();
-$user = $result->fetch_assoc();
+$user = $stmt->get_result()->fetch_assoc();
+
 $colorPreset = $user['color_preset'] ?? 'default';
 
-// Pobierz ulubione gry użytkownika
 $sql = "SELECT g.id, g.title, g.image, g.genre 
         FROM favorites f 
         JOIN games g ON f.game_id = g.id 
@@ -31,16 +30,18 @@ $favorites = $stmt->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Profil użytkownika</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css"> 
-</head>
 
 <body class="theme-<?= htmlspecialchars($colorPreset) ?>">
 <div class="container mt-5">
-    <h2 class="mb-4">Witaj, <?= htmlspecialchars($username) ?>!</h2>
+
+    <?php if (isset($_GET['updated']) && $_GET['updated'] == 1): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            Dane profilu zostały pomyślnie zaktualizowane.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+        </div>
+    <?php endif; ?>
+
+    <h2 class="mb-4">Witaj, <?= htmlspecialchars($user['username']) ?>!</h2>
 
     <h4>Twoje ulubione gry:</h4>
     <div class="row">
@@ -62,23 +63,72 @@ $favorites = $stmt->get_result();
         <?php endif; ?>
     </div>
 
-    <hr>
-    <h4>Ustawienia profilu</h4>
-    <form method="post" action="update_color.php" class="mt-3">
+    <hr class="my-5">
+
+    <h4>Dane profilu</h4>
+    <form method="post" action="update_profile.php" class="mt-3" style="max-width: 600px;">
+        <div class="mb-3">
+            <label class="form-label">Nazwa użytkownika:</label>
+            <input type="text" name="username" class="form-control" value="<?= htmlspecialchars($user['username']) ?>" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email:</label>
+            <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($user['email']) ?>" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Ulica:</label>
+            <input type="text" name="street" class="form-control" value="<?= htmlspecialchars($user['street'] ?? '') ?>">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Numer domu:</label>
+            <input type="text" name="house_number" class="form-control" value="<?= htmlspecialchars($user['house_number'] ?? '') ?>">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Miasto:</label>
+            <input type="text" name="city" class="form-control" value="<?= htmlspecialchars($user['city'] ?? '') ?>">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Kod pocztowy:</label>
+            <input type="text" name="postal_code" class="form-control" value="<?= htmlspecialchars($user['postal_code'] ?? '') ?>">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Telefon:</label>
+            <input type="text" name="phone" class="form-control" value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nowe hasło (pozostaw puste, aby nie zmieniać):</label>
+            <input type="password" name="password" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+    </form>
+
+    <p class="text-muted mt-3 small">Konto utworzono: <?= htmlspecialchars($user['created_at']) ?></p>
+
+    <hr class="my-5">
+
+    <h4>Ustawienia motywu</h4>
+    <form method="post" action="update_color.php" class="mt-3" style="max-width: 400px;">
         <div class="mb-3">
             <label for="color_preset" class="form-label">Wybierz kolor motywu:</label>
-            <select name="color_preset" id="color_preset" class="form-select" style="max-width: 300px;">
+            <select name="color_preset" id="color_preset" class="form-select">
                 <option value="default" <?= $colorPreset === 'default' ? 'selected' : '' ?>>Domyślny (fioletowy)</option>
                 <option value="red" <?= $colorPreset === 'red' ? 'selected' : '' ?>>Czerwony</option>
                 <option value="green" <?= $colorPreset === 'green' ? 'selected' : '' ?>>Zielony</option>
                 <option value="blue" <?= $colorPreset === 'blue' ? 'selected' : '' ?>>Niebieski</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Zapisz</button>
+        <button type="submit" class="btn btn-info">Zapisz motyw</button>
     </form>
 
 </div>
 </body>
-</html>
 
 <?php include 'includes/footer.php'; ?>

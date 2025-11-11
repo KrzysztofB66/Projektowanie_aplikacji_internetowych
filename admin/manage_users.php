@@ -49,16 +49,18 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
     <div class="card shadow p-4 mb-4">
         <h1 class="text-center mb-4">Zarządzanie użytkownikami</h1>
         
-        <!-- ADD USER FORM -->
         <h4 class="mb-3">Dodaj nowego użytkownika</h4>
         <form method="POST" class="row g-3">
             <div class="col-md-4">
-                <input type="text" name="username" class="form-control" placeholder="Nazwa użytkownika" required>
+                <label >Nazwa użytkownika</label>
+                <input type="text" name="username" class="form-control" required>
             </div>
             <div class="col-md-4">
-                <input type="password" name="password" class="form-control" placeholder="Hasło" required>
+                <label>Hasło</label>
+                <input type="password" name="password" class="form-control" required>
             </div>
             <div class="col-md-3">
+                <label>Typ</label>
                 <select name="role" class="form-select">
                     <option value="user">Użytkownik</option>
                     <option value="moderator">Moderator</option>
@@ -66,7 +68,8 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
                 </select>
             </div>
             <div class="col-md-1">
-                <button type="submit" name="add_user" class="btn btn-primary w-100">Dodaj</button>
+                <label></label>
+                <button type="submit" name="add_user" class="btn btn-primary">Dodaj</button>
             </div>
         </form>
     </div>

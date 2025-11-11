@@ -93,7 +93,7 @@ $stmt->close();
 
     <?php if (isset($_SESSION['user_id'])): ?>
         <form method="POST" class="mb-4">
-            <textarea name="content" class="form-control mb-2" placeholder="Napisz komentarz..." required></textarea>
+            <textarea name="content" class="form-control mb-2" required></textarea>
             <button class="btn btn-primary">Dodaj komentarz</button>
         </form>
     <?php else: ?>

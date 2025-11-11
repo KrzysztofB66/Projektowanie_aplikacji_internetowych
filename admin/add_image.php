@@ -66,9 +66,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="alert alert-danger"><?= $error ?></div>
   <?php endif; ?>
 
-  <form method="POST" enctype="multipart/form-data" class="card p-4 bg-dark text-light">
-      <input class="form-control mb-3" name="title" placeholder="Tytuł" required>
-      <textarea class="form-control mb-3" name="description" placeholder="Opis"></textarea>
+  <form method="POST" enctype="multipart/form-data" class="card p-4">
+      <label>Tytuł</label>
+      <input class="form-control mb-3" name="title" required>
+      <label>Opis</label>
+      <textarea class="form-control mb-3" name="description"></textarea>
       <input type="file" class="form-control mb-3" name="image_file" accept="image/*" required>
       <button class="btn btn-primary">Dodaj</button>
   </form>
