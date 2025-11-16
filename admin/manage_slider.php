@@ -119,13 +119,13 @@ $images = $conn->query("
                 <form method="post" class="d-inline">
                   <input type="hidden" name="gallery_id" value="<?= (int)$img['id'] ?>">
                   <input type="hidden" name="move_direction" value="up">
-                  <button type="submit" class="btn btn-sm btn-outline-light">⬆️</button>
+                  <button type="submit" class="btn btn-sm btn-outline-light">&#10094</button>
                 </form>
 
                 <form method="post" class="d-inline">
                   <input type="hidden" name="gallery_id" value="<?= (int)$img['id'] ?>">
                   <input type="hidden" name="move_direction" value="down">
-                  <button type="submit" class="btn btn-sm btn-outline-light">⬇️</button>
+                  <button type="submit" class="btn btn-sm btn-outline-light">&#10095</button>
                 </form>
 
                 <form method="post" class="ms-auto">

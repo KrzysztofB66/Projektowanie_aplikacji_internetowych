@@ -2,7 +2,8 @@
 Użyte technologie.
 - PHP
 - MySQL
-- Java Script  
+- Java Script
+- Bootstrap   
 Instrukcja uruchomienia:  
 Pobierz i zainstaluj xampp control panel.    
 Podczas instalacji wybierz minimum moduł Apache i MySQL.   
