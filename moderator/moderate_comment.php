@@ -1,8 +1,8 @@
 <?php
+session_start();
 if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
 if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 
-include ROOT_PATH . '/includes/header.php';
 include ROOT_PATH . '/db.php';
 
 // --- Sprawdzenie dostępu ---
@@ -100,9 +100,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Moderacja komentarzy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
 
 <body>
-
+<?php include '../includes/header.php'; ?>
 <div class="container mt-5">
     <h2 class="mb-4 text-center">Moderacja komentarza</h2>
 
@@ -141,3 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+<?php include '../includes/footer.php'; ?>
+
+</html>

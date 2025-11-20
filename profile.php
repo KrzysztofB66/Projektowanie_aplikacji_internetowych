@@ -1,5 +1,5 @@
 <?php
-include 'includes/header.php';
+session_start();
 include 'db.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -30,6 +30,16 @@ $favorites = $stmt->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($game['title']) ?> | Portal o grach</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+
+<body>
+<?php include 'includes/header.php'; ?>
 
 <body class="theme-<?= htmlspecialchars($colorPreset) ?>">
 <div class="container mt-5">
@@ -130,5 +140,5 @@ $favorites = $stmt->get_result();
 
 </div>
 </body>
-
 <?php include 'includes/footer.php'; ?>
+</html>

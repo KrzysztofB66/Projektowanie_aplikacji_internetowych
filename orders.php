@@ -1,5 +1,5 @@
 <?php
-include 'includes/header.php';
+session_start();
 include 'db.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -20,7 +20,17 @@ $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $orders = $stmt->get_result();
 ?>
-
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zamówienia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+    <?php include 'includes/header.php'; ?>
 <div class="container mt-5">
     <h2>Moje zamówienia</h2>
 
@@ -53,3 +63,6 @@ $orders = $stmt->get_result();
         </table>
     <?php endif; ?>
 </div>
+</body>
+<?php include 'includes/footer.php'; ?>
+</html>

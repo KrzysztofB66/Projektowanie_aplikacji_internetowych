@@ -1,5 +1,6 @@
-<?php include 'includes/header.php'; ?>
+
 <?php
+session_start();
 include 'db.php';
 
 $message = '';
@@ -44,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $color_preset = $_SESSION['color_preset'] ?? 'default';
 ?>
 <body class="theme-<?= htmlspecialchars($color_preset) ?>">
-
+<?php include 'includes/header.php'; ?>
 <div class="login-container">
     <div class="login-image"></div>
     <div class="login-form">

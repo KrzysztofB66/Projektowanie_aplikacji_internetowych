@@ -1,4 +1,4 @@
-<?php include 'includes/header.php'; ?>
+
 <?php
 include 'db.php';
 
@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <?php include 'includes/header.php'; ?>
     
 <div class="login-container">
     <div class="login-image"></div>

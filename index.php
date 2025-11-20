@@ -1,4 +1,6 @@
-<?php include 'db.php'; 
+<?php 
+session_start();
+include 'db.php'; 
 
 $sql = "
   SELECT g.title, g.description, g.image_path
@@ -19,10 +21,10 @@ if ($result && $result->num_rows > 0) {
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
     <title>Portal o grach</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
@@ -72,5 +74,6 @@ if ($result && $result->num_rows > 0) {
 </div>
 
 </body>
-</html>
 <?php include 'includes/footer.php'; ?>
+</html>
+

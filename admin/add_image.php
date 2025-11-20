@@ -1,4 +1,5 @@
 <?php
+ session_start();
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', realpath(__DIR__ . '/..'));
 }
@@ -6,7 +7,6 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 }
 
-include_once ROOT_PATH . '/includes/header.php';
 
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
     header('Location: ' . BASE_URL . '/login.php');
@@ -55,6 +55,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Moderatora</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+
+<?php include '../includes/header.php'; ?>
 <body>
 
 <div class="container mt-5">
@@ -75,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <button class="btn btn-primary">Dodaj</button>
   </form>
 </div>
-</body>
 <?php include '../includes/footer.php'; ?>
+</body>
+</html>
 

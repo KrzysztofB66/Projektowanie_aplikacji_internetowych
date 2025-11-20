@@ -1,13 +1,13 @@
 <?php
-include 'includes/header.php';
 include 'db.php';
 
+// Sprawdzenie ID gry
 if (!isset($_GET['id'])) {
     die("Nie podano ID gry!");
 }
 $game_id = (int)$_GET['id'];
 
-
+// Pobranie gry
 $stmt = $conn->prepare("SELECT * FROM games WHERE id = ?");
 $stmt->bind_param("i", $game_id);
 $stmt->execute();
@@ -25,7 +25,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($
     $user_id = $_SESSION['user_id'];
 
     if ($content !== '') {
-        // pending
         $stmt = $conn->prepare("INSERT INTO comments (game_id, user_id, content, status, created_at) VALUES (?, ?, ?, 'pending', NOW())");
         $stmt->bind_param("iis", $game_id, $user_id, $content);
         $stmt->execute();
@@ -35,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($
     }
 }
 
-// Pobranie komentarzy zatwierdzonych
+// Pobranie zatwierdzonych komentarzy
 $sql = "SELECT c.content, c.created_at, u.username 
         FROM comments c
         JOIN users u ON c.user_id = u.id
@@ -48,7 +47,19 @@ $comments = $stmt->get_result();
 $stmt->close();
 ?>
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($game['title']) ?> | Portal o grach</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
 <body>
+
+<?php include 'includes/header.php'; ?>
+
 <div class="container mt-5">
     <a href="index.php" class="btn btn-secondary mb-3">Powrót</a>
 
@@ -69,7 +80,7 @@ $stmt->close();
                     <input type="hidden" name="game_id" value="<?= $game_id ?>">
                     <button type="submit" class="btn btn-primary">Dodaj / Usuń z ulubionych</button>
                 </form>
-                <form method="post" action="<?= BASE_URL ?>/add_to_cart.php" class="d-flex align-items-center gap-2">
+                <form method="post" action="add_to_cart.php" class="d-flex align-items-center gap-2">
                     <input type="hidden" name="game_id" value="<?= $game['id'] ?>">
                     <input type="number" name="quantity" min="1" value="1" class="form-control" style="width: 80px;">
                     <button type="submit" class="btn btn-primary">Dodaj</button>
@@ -116,6 +127,8 @@ $stmt->close();
         <p class="text-muted">Brak komentarzy.</p>
     <?php endif; ?>
 </div>
-</body>
 
 <?php include 'includes/footer.php'; ?>
+
+</body>
+</html>

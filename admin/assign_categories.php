@@ -1,6 +1,7 @@
 <?php
+ session_start();
 include '../db.php';
-include '../includes/header.php';
+
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko administrator może tu wejść.</div>");
@@ -28,7 +29,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo "<div class='alert alert-success'>Kategorie zostały przypisane moderatorowi.</div>";
 }
 ?>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Moderatora</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
 
+<?php include '../includes/header.php'; ?>
 <body>
 <div class="container mt-5">
     <h2>Przypisywanie kategorii moderatorom</h2>
@@ -61,6 +73,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <?php include '../includes/footer.php'; ?>
-
 </body>
+</html>
 

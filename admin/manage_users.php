@@ -1,8 +1,9 @@
 <?php
+ session_start();
 if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
 if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 
-include_once ROOT_PATH . '/includes/header.php';
+
 include_once ROOT_PATH . '/db.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
@@ -43,8 +44,19 @@ if (isset($_GET['delete'])) {
 $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
 ?>
 
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Moderatora</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
 <body>
 
+<?php include '../includes/header.php'; ?>
 <div class="container mt-5">
     <div class="card shadow p-4 mb-4">
         <h1 class="text-center mb-4">Zarządzanie użytkownikami</h1>
@@ -124,5 +136,7 @@ $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
 </div>
 
 
+<?php include '../includes/footer.php'; ?>
 </body>
-<?php include_once ROOT_PATH . '/includes/footer.php'; ?>
+</html>
+

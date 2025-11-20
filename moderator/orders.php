@@ -1,5 +1,5 @@
 <?php
-include '../includes/header.php';
+session_start();
 include '../db.php';
 
 if ($_SESSION['role'] !== 'moderator') {
@@ -30,7 +30,18 @@ while ($row = $result->fetch_assoc()) {
     $orders_by_status[$row['status']][] = $row;
 }
 ?>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zarządzanie zamówieniami</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
 
+<?php include '../includes/header.php'; ?>
 <div class="container mt-5">
     <h2>Zarządzanie zamówieniami</h2>
 
@@ -77,3 +88,7 @@ while ($row = $result->fetch_assoc()) {
     <?php endforeach; ?>
 </div>
 
+
+</body>
+<?php include '../includes/footer.php'; ?>
+</html>

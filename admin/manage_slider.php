@@ -1,12 +1,11 @@
 <?php
+ session_start();
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', realpath(__DIR__ . '/..'));
 }
 if (!defined('BASE_URL')) {
     define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 }
-
-include_once ROOT_PATH . '/includes/header.php';
 
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
     header('Location: ' . BASE_URL . '/login.php');
@@ -101,8 +100,19 @@ $images = $conn->query("
     ORDER BY (s.position IS NULL), s.position ASC, g.id ASC
 ");
 ?>
-
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Moderatora</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
 <body>
+
+<?php include '../includes/header.php'; ?>
+
 <div class="container mt-5">
   <h2 class="mb-4">Zarządzanie sliderem</h2>
   <div class="row">
@@ -143,6 +153,7 @@ $images = $conn->query("
               </form>
             <?php endif; ?>
 
+
           </div>
         </div>
       </div>
@@ -151,3 +162,4 @@ $images = $conn->query("
 </div>
 </body>
 <?php include_once ROOT_PATH . '/includes/footer.php'; ?>
+</html>
