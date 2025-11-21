@@ -26,3 +26,6 @@ Hasło:haslo123
 Login:JanKowalski  
 Hasło:haslo123  
 
+
+diagram dpu i baza danych opis po co projekt (wstęp motywacyjny)
+
