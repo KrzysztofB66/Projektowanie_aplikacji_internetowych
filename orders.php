@@ -9,7 +9,6 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
-// Pobieramy zamówienia wraz z danymi użytkownika
 $sql = "SELECT o.*, u.username, u.email 
         FROM orders o
         JOIN users u ON o.user_id = u.id

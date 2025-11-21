@@ -5,14 +5,12 @@ if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_interneto
 
 include ROOT_PATH . '/db.php';
 
-// --- Sprawdzenie dostępu ---
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'moderator') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator ma dostęp do tej strony.</div>");
 }
 
 $moderator_id = $_SESSION['user_id'];
 
-// --- Walidacja parametrów ---
 if (!isset($_GET['id'])) {
     header("Location: " . BASE_URL . "/moderator/comments.php");
     exit;
@@ -20,7 +18,7 @@ if (!isset($_GET['id'])) {
 
 $comment_id = (int)$_GET['id'];
 
-// --- Pobierz komentarz i grę ---
+//oobieranie komentarza i grę
 $query = "
     SELECT c.*, g.genre, g.title, g.category_id, u.id AS user_id, u.username
     FROM comments c
@@ -40,7 +38,6 @@ if (!$comment) {
     exit;
 }
 
-// --- Sprawdź, czy moderator ma przypisaną kategorię ---
 $check = $conn->prepare("SELECT 1 FROM moderator_categories WHERE moderator_id = ? AND category_id = ?");
 $check->bind_param("ii", $moderator_id, $comment['category_id']);
 $check->execute();
@@ -53,7 +50,6 @@ if (!$allowed) {
     exit;
 }
 
-// --- Obsługa formularza ---
 $flash_message = '';
 $flash_class = '';
 
@@ -71,7 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $update->bind_param("si", $new_status, $comment_id);
     $update->execute();
 
-    // --- Utworzenie powiadomienia o decyzji ---
     $event_type = ($action === 'approve') ? 'comment_approved' : 'comment_rejected';
     $message = ($action === 'approve')
         ? "Twój komentarz do gry '{$comment['title']}' został zatwierdzony przez moderatora."
@@ -84,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $insert_event->bind_param("iisis", $comment['user_id'], $moderator_id, $event_type, $comment_id, $message);
     $insert_event->execute();
 
-    // --- Odpowiedź moderatora ---
+
     if (!empty($reply)) {
         $reply_event = $conn->prepare("
             INSERT INTO events (user_id, actor_id, type, object_id, message)
@@ -94,7 +89,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $reply_event->execute();
     }
 
-    // --- Flash message ---
     $flash_message = "Komentarz został " . ($action === 'approve' ? 'zatwierdzony' : 'odrzucony') . ".";
     $flash_class = ($action === 'approve') ? 'alert-success' : 'alert-danger';
 }

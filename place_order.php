@@ -39,7 +39,7 @@ if ($items->num_rows === 0) {
 $conn->begin_transaction();
 
 try {
-    // utwórz zamówienie z total=0 na początek
+    // utwórz zamówienie
     $stmt = $conn->prepare("INSERT INTO orders (user_id, total, shipping_address) VALUES (?, ?, ?)");
     $total = 0;
     $stmt->bind_param("ids", $user_id, $total, $address);

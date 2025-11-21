@@ -19,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cart_id'], $_POST['ac
             break;
 
         case 'decrease':
-            // zmniejsz tylko jeśli > 1
             $stmt = $conn->prepare("UPDATE cart_items SET quantity = GREATEST(quantity - 1, 1) WHERE id = ?");
             $stmt->bind_param("i", $cart_id);
             $stmt->execute();

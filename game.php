@@ -1,7 +1,6 @@
 <?php
 include 'db.php';
 
-// Sprawdzenie ID gry
 if (!isset($_GET['id'])) {
     die("Nie podano ID gry!");
 }

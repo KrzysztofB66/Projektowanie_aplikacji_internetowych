@@ -6,7 +6,6 @@ if ($_SESSION['role'] !== 'moderator') {
     die("Brak dostępu.");
 }
 
-// Obsługa zmiany statusu
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $order_id = $_POST['order_id'];
     $status = $_POST['status'];
@@ -15,7 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute();
 }
 
-// Pobranie wszystkich zamówień wraz z danymi użytkownika
 $result = $conn->query("
     SELECT o.*, u.username, u.email 
     FROM orders o
@@ -23,7 +21,7 @@ $result = $conn->query("
     ORDER BY o.created_at DESC
 ");
 
-// Grupujemy zamówienia według statusu
+// grupowanie zamówienia według statusu
 $statuses = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
 $orders_by_status = [];
 while ($row = $result->fetch_assoc()) {
