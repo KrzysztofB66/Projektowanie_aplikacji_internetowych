@@ -31,8 +31,8 @@ Hasło:haslo123
 
 
 # Diagram dpu  
-![DPU](diagramy/dpu_2.jpg)  
+![DPU](diagrams/dpu_2.jpg)  
 
 # Diagram bazy danych  
-![DPU](diagramy/Diagram_bazy_danych.png)  
+![DPU](diagrams/Diagram_bazy_danych.png)  
 
