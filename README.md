@@ -1,4 +1,6 @@
 # Projektowanie_aplikacji_internetowych
+Opis  
+Projekt ma za zadanie stworzenie portalu gier, w którym można kupować gry, komentować je oraz przeglądać, a całość umożliwia proste poruszanie się po stronie i wykonywanie podstawowych działań zależnych od poziomu dostępu użytkownika, takich jak gość, użytkownik zalogowany, moderator czy administrator. Portal definiuje zestaw funkcjonalności dla każdej roli: gość może jedynie przeglądać gry i rejestrować konto; użytkownik zalogowany, moderator i administrator mogą składać zamówienia, dodawać gry do koszyka, komentować, dodawać je do ulubionych oraz edytować swoje dane; moderator dodatkowo moderuje komentarze przypisane do kategorii gier oraz zarządza zamówieniami innych użytkowników; administrator zarządza użytkownikami, grami, galerią zdjęć, slajderem oraz posiada pełną kontrolę nad komentarzami.  
 Użyte technologie.
 - PHP
 - MySQL
