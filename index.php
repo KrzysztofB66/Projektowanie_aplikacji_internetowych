@@ -1,5 +1,5 @@
 <?php 
-session_start();
+include 'includes/auth.php';  
 include 'db.php'; 
 
 $sql = "
@@ -18,6 +18,7 @@ if ($result && $result->num_rows > 0) {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

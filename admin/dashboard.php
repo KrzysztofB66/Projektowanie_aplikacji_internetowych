@@ -1,6 +1,8 @@
 <?php
-session_start();
+include '../includes/auth.php';
 include '../db.php';
+
+requireLogin();
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko administrator może tu wejść.</div>");
@@ -18,13 +20,12 @@ if ($result instanceof mysqli_result) {
         $games[] = $row;
     }
 } elseif (is_array($result)) {
-
     $games = $result;
 } else {
-
     $games = [];
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="pl">

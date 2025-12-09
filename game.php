@@ -1,11 +1,11 @@
 <?php
-session_start();
+include 'includes/auth.php'; 
 include 'db.php';
 
-if (!isset($_GET['id'])) {
+$game_id = (int)($_GET['id'] ?? 0);
+if ($game_id <= 0) {
     die("Nie podano ID gry!");
 }
-$game_id = (int)$_GET['id'];
 
 // Pobranie gry
 $stmt = $conn->prepare("SELECT * FROM games WHERE id = ?");
@@ -20,12 +20,15 @@ if (!$game) {
 
 // Obsługa dodawania komentarza
 $comment_message = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($_SESSION['user_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && $user) {
     $content = trim($_POST['content']);
-    $user_id = $_SESSION['user_id'];
+    $user_id = $user['id'];
 
     if ($content !== '') {
-        $stmt = $conn->prepare("INSERT INTO comments (game_id, user_id, content, status, created_at) VALUES (?, ?, ?, 'pending', NOW())");
+        $stmt = $conn->prepare("
+            INSERT INTO comments (game_id, user_id, content, status, created_at) 
+            VALUES (?, ?, ?, 'pending', NOW())
+        ");
         $stmt->bind_param("iis", $game_id, $user_id, $content);
         $stmt->execute();
         $stmt->close();
@@ -35,11 +38,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content']) && isset($
 }
 
 // Pobranie zatwierdzonych komentarzy
-$sql = "SELECT c.content, c.created_at, u.username 
-        FROM comments c
-        JOIN users u ON c.user_id = u.id
-        WHERE c.game_id = ? AND c.status = 'approved'
-        ORDER BY c.created_at DESC";
+$sql = "
+    SELECT c.content, c.created_at, u.username 
+    FROM comments c
+    JOIN users u ON c.user_id = u.id
+    WHERE c.game_id = ? AND c.status = 'approved'
+    ORDER BY c.created_at DESC
+";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $game_id);
 $stmt->execute();

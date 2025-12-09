@@ -1,7 +1,7 @@
 <?php
- session_start();
-include '../db.php';
-
+include_once '../db.php';
+include_once '../includes/auth.php';
+requireLogin();
 
 if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'moderator'])) {
     echo "<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator lub admin ma dostęp do tej strony.</div>";
@@ -11,6 +11,14 @@ if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'moderat
 
 $role = $_SESSION['role'];
 $user_id = $_SESSION['user_id'];
+
+
+if (!defined('ROOT_PATH')) {
+    define('ROOT_PATH', realpath(__DIR__ . '/..'));
+}
+if (!defined('BASE_URL')) {
+    define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
+}
 
 if (isset($_GET['approve'])) {
     $id = (int)$_GET['approve'];
@@ -26,12 +34,20 @@ if (isset($_GET['delete'])) {
 }
 
 $category_filter = '';
+
 if ($role === 'moderator') {
-    $cat_result = $conn->query("SELECT id FROM categories WHERE moderator_id = $user_id");
+
+    $cat_result = $conn->query("
+        SELECT category_id 
+        FROM moderator_categories 
+        WHERE moderator_id = $user_id
+    ");
+
     $category_ids = [];
     while ($row = $cat_result->fetch_assoc()) {
-        $category_ids[] = $row['id'];
+        $category_ids[] = (int)$row['category_id'];
     }
+
     if (!empty($category_ids)) {
         $ids_str = implode(',', $category_ids);
         $category_filter = "AND g.category_id IN ($ids_str)";
@@ -43,37 +59,53 @@ if ($role === 'moderator') {
 $per_page = 5;
 
 $page_pending = isset($_GET['page_pending']) ? max(1, (int)$_GET['page_pending']) : 1;
-$offset_pending = ($page_pending-1)*$per_page;
+$offset_pending = ($page_pending - 1) * $per_page;
 
 $page_done = isset($_GET['page_done']) ? max(1, (int)$_GET['page_done']) : 1;
-$offset_done = ($page_done-1)*$per_page;
+$offset_done = ($page_done - 1) * $per_page;
 
-// oczekujące
-$sql_pending = "SELECT c.id, c.content, c.status, c.created_at, g.title AS game_title, u.username
-                FROM comments c
-                JOIN games g ON c.game_id = g.id
-                JOIN users u ON c.user_id = u.id
-                WHERE c.status='pending' $category_filter
-                ORDER BY c.created_at DESC
-                LIMIT $per_page OFFSET $offset_pending";
+
+$sql_pending = "
+    SELECT c.id, c.content, c.status, c.created_at, g.title AS game_title, u.username
+    FROM comments c
+    JOIN games g ON c.game_id = g.id
+    JOIN users u ON c.user_id = u.id
+    WHERE c.status = 'pending' $category_filter
+    ORDER BY c.created_at DESC
+    LIMIT $per_page OFFSET $offset_pending
+";
 $pending_comments = $conn->query($sql_pending);
 
-$total_pending = $conn->query("SELECT COUNT(*) as total FROM comments c JOIN games g ON c.game_id=g.id WHERE c.status='pending' $category_filter")->fetch_assoc()['total'];
-$total_pages_pending = ceil($total_pending/$per_page);
+$total_pending = $conn->query("
+    SELECT COUNT(*) AS total 
+    FROM comments c 
+    JOIN games g ON c.game_id = g.id 
+    WHERE c.status = 'pending' $category_filter
+")->fetch_assoc()['total'];
 
-// zatwierdzone / odrzucone
-$sql_done = "SELECT c.id, c.content, c.status, c.created_at, g.title AS game_title, u.username
-             FROM comments c
-             JOIN games g ON c.game_id = g.id
-             JOIN users u ON c.user_id = u.id
-             WHERE c.status IN ('approved','rejected') $category_filter
-             ORDER BY c.created_at DESC
-             LIMIT $per_page OFFSET $offset_done";
+$total_pages_pending = ceil($total_pending / $per_page);
+
+$sql_done = "
+    SELECT c.id, c.content, c.status, c.created_at, g.title AS game_title, u.username
+    FROM comments c
+    JOIN games g ON c.game_id = g.id
+    JOIN users u ON c.user_id = u.id
+    WHERE c.status IN ('approved', 'rejected') $category_filter
+    ORDER BY c.created_at DESC
+    LIMIT $per_page OFFSET $offset_done
+";
 $done_comments = $conn->query($sql_done);
 
-$total_done = $conn->query("SELECT COUNT(*) as total FROM comments c JOIN games g ON c.game_id=g.id WHERE c.status IN ('approved','rejected') $category_filter")->fetch_assoc()['total'];
-$total_pages_done = ceil($total_done/$per_page);
+$total_done = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM comments c
+    JOIN games g ON c.game_id = g.id
+    WHERE c.status IN ('approved', 'rejected') $category_filter
+")->fetch_assoc()['total'];
+
+$total_pages_done = ceil($total_done / $per_page);
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

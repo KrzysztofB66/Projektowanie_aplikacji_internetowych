@@ -1,67 +1,51 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-if (!defined('ROOT_PATH')) {
-    define('ROOT_PATH', realpath(__DIR__ . '/..'));
-}
-
-if (!defined('BASE_URL')) {
-    define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
-}
-
 include_once ROOT_PATH . '/db.php';
+include_once 'auth.php'; 
 
 $cart_count = 0;
-
-if (isset($_SESSION['user_id'])) {
-    $uid = $_SESSION['user_id'];
-    $stmt = $conn->prepare("SELECT SUM(quantity) AS total FROM cart_items WHERE user_id = ?");
-    $stmt->bind_param("i", $uid);
-    $stmt->execute();
-    $result = $stmt->get_result()->fetch_assoc();
-    $cart_count = $result['total'] ?? 0;
-}
-
-$colorPreset = $_SESSION['color_preset'] ?? 'default';
-
+$colorPreset = 'default';
 $pending_count = 0;
-if (isset($_SESSION['user_id'], $_SESSION['role']) && in_array($_SESSION['role'], ['moderator', 'admin'])) {
-    $user_id = $_SESSION['user_id'];
+$notifications_count = 0;
 
-    if ($_SESSION['role'] === 'moderator') {
-        $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
-        $stmt->bind_param("i", $user_id);
-        $stmt->execute();
-        $res = $stmt->get_result();
-        $cat_ids = [];
-        while ($r = $res->fetch_assoc()) {
-            $cat_ids[] = $r['category_id'];
-        }
-        if (!empty($cat_ids)) {
-            $in = implode(',', $cat_ids);
-            $sql = "SELECT COUNT(*) as total 
-                    FROM comments c 
-                    JOIN games g ON c.game_id = g.id 
-                    WHERE c.status = 'pending' AND g.category_id IN ($in)";
+if ($user) {
+    $user_id = $user['id'];
+    $colorPreset = $user['color_preset'] ?? 'default';
+
+    $stmt = $conn->prepare("SELECT SUM(quantity) AS total FROM cart_items WHERE user_id = ?");
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $cart_count = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
+
+    if (in_array($user['role'], ['moderator', 'admin'])) {
+        if ($user['role'] === 'moderator') {
+            $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
+            $stmt->bind_param("i", $user_id);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            $cat_ids = [];
+            while ($r = $res->fetch_assoc()) {
+                $cat_ids[] = $r['category_id'];
+            }
+            if (!empty($cat_ids)) {
+                $in = implode(',', $cat_ids);
+                $sql = "SELECT COUNT(*) as total 
+                        FROM comments c 
+                        JOIN games g ON c.game_id = g.id 
+                        WHERE c.status = 'pending' AND g.category_id IN ($in)";
+                $pending_count = $conn->query($sql)->fetch_assoc()['total'];
+            }
+        } elseif ($user['role'] === 'admin') {
+            $sql = "SELECT COUNT(*) as total FROM comments WHERE status = 'pending'";
             $pending_count = $conn->query($sql)->fetch_assoc()['total'];
         }
-    } elseif ($_SESSION['role'] === 'admin') {
-        $sql = "SELECT COUNT(*) as total FROM comments WHERE status = 'pending'";
-        $pending_count = $conn->query($sql)->fetch_assoc()['total'];
     }
-}
 
-
-$notifications_count = 0;
-if (isset($_SESSION['user_id'])) {
-    $uid = $_SESSION['user_id'];
     $stmt = $conn->prepare("SELECT COUNT(*) AS unread FROM events WHERE user_id = ? AND is_read = 0");
-    $stmt->bind_param("i", $uid);
+    $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $notifications_count = $stmt->get_result()->fetch_assoc()['unread'] ?? 0;
 }
+
 ?>
 
 

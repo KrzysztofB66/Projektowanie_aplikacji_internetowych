@@ -1,5 +1,4 @@
-<?php 
-session_start();
+<?php
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', realpath(__DIR__ . '/..'));
 }
@@ -7,13 +6,15 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 }
 
-if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
-    header('Location: ' . BASE_URL . '/login.php');
-    exit;
+include '../db.php';
+include '../includes/auth.php'; 
+
+requireLogin();       
+if ($user['role'] !== 'admin') {
+    die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko admin może tu wejść.</div>");
 }
 
-include_once ROOT_PATH . '/db.php';
-
+// pobranie kategorii
 $categories = [];
 $result = $conn->query("SELECT id, name FROM categories ORDER BY name ASC");
 if ($result) {
@@ -23,44 +24,56 @@ if ($result) {
 }
 
 $message = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $title = trim($_POST['title']);
     $description = trim($_POST['description']);
     $genre = trim($_POST['genre']);
     $developer = trim($_POST['developer']);
     $release_date = trim($_POST['release_date']);
     $category_id = intval($_POST['category_id']);
-    $price = floatval($_POST['price']); 
+    $price = floatval($_POST['price']);
 
+    // upload zdjęcia
     $imagePath = '';
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
+
         $targetDir = ROOT_PATH . "/uploads/";
         if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+
         $imageName = uniqid() . "_" . basename($_FILES['image']['name']);
         $targetFile = $targetDir . $imageName;
+
         if (move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
             $imagePath = "uploads/" . $imageName;
         }
     }
 
+    // walidacja
     if ($title && $description && $imagePath && $category_id && $price >= 0) {
+
         $stmt = $conn->prepare("
             INSERT INTO games (title, description, genre, developer, release_date, image, price, category_id, created_at) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
         ");
+
         $stmt->bind_param(
-            "ssssssdi", 
+            "ssssssdi",
             $title, $description, $genre, $developer, $release_date, $imagePath, $price, $category_id
         );
+
         $stmt->execute();
         $stmt->close();
 
         $message = "Gra została dodana pomyślnie!";
+
     } else {
         $message = "Wszystkie pola są wymagane!";
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

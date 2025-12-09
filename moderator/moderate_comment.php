@@ -1,15 +1,12 @@
 <?php
-session_start();
-if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
-if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
-
-include ROOT_PATH . '/db.php';
-
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'moderator') {
+include '../db.php';
+include '../includes/auth.php'; 
+requireLogin(); 
+if ($user['role'] !== 'moderator') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator ma dostęp do tej strony.</div>");
 }
 
-$moderator_id = $_SESSION['user_id'];
+$moderator_id = $user['id'];
 
 if (!isset($_GET['id'])) {
     header("Location: " . BASE_URL . "/moderator/comments.php");
@@ -18,7 +15,7 @@ if (!isset($_GET['id'])) {
 
 $comment_id = (int)$_GET['id'];
 
-//oobieranie komentarza i grę
+// pobieranie komentarza, gry i autora
 $query = "
     SELECT c.*, g.genre, g.title, g.category_id, u.id AS user_id, u.username
     FROM comments c
@@ -38,6 +35,7 @@ if (!$comment) {
     exit;
 }
 
+// sprawdzenie uprawnień do kategorii
 $check = $conn->prepare("SELECT 1 FROM moderator_categories WHERE moderator_id = ? AND category_id = ?");
 $check->bind_param("ii", $moderator_id, $comment['category_id']);
 $check->execute();
@@ -79,7 +77,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $insert_event->bind_param("iisis", $comment['user_id'], $moderator_id, $event_type, $comment_id, $message);
     $insert_event->execute();
 
-
     if (!empty($reply)) {
         $reply_event = $conn->prepare("
             INSERT INTO events (user_id, actor_id, type, object_id, message)
@@ -93,6 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $flash_class = ($action === 'approve') ? 'alert-success' : 'alert-danger';
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="pl">

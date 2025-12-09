@@ -1,19 +1,15 @@
 <?php
- session_start();
-if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
-if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
-
-include_once ROOT_PATH . '/db.php';
-
+include '../db.php';
+include '../includes/auth.php';
+requireLogin();
+include '../includes/header.php';
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    die("<div class='container mt-5 text-center'>
-            <div class='alert alert-danger shadow-sm'>Brak dostępu! Tylko administrator ma uprawnienia do tej sekcji.</div>
-         </div>");
+    die("<div class='container mt-5 text-warning'>Brak dostępu!</div>");
 }
+
 
 if (!isset($_GET['id'])) die("Brak ID użytkownika!");
 $id = intval($_GET['id']);
-
 
 $stmt = $conn->prepare("SELECT id, username, role FROM users WHERE id = ?");
 $stmt->bind_param("i", $id);
@@ -40,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $stmt->execute();
         $stmt->close();
+
         $message = "Dane użytkownika zostały zaktualizowane!";
         $user['username'] = $username;
         $user['role'] = $role;
@@ -59,7 +56,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-<?php include '../includes/header.php'; ?>
 <div class="container mt-5">
     <h2 class="mb-3">Edytuj użytkownika</h2>
 

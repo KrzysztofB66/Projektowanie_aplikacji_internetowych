@@ -1,14 +1,16 @@
 <?php
+include 'includes/auth.php'; 
 include 'db.php';
-session_start();
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+requireLogin(); 
+
+$user_id = $user['id'];
+$game_id = (int)($_POST['game_id'] ?? 0);
+
+if ($game_id <= 0) {
+    header("Location: index.php");
     exit;
 }
-
-$user_id = $_SESSION['user_id'];
-$game_id = (int)$_POST['game_id'];
 
 // sprawdź, czy już jest w ulubionych
 $stmt = $conn->prepare("SELECT id FROM favorites WHERE user_id = ? AND game_id = ?");
@@ -28,3 +30,4 @@ if ($result->num_rows > 0) {
 
 header("Location: game.php?id=" . $game_id);
 exit;
+?>

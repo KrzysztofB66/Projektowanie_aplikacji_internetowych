@@ -1,6 +1,8 @@
 <?php
 include '../db.php';
-session_start();
+include '../includes/auth.php';
+
+requireLogin();
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     die("Brak uprawnień.");
@@ -15,3 +17,4 @@ if (isset($_GET['id'])) {
 
 header("Location: dashboard.php");
 exit;
+?>

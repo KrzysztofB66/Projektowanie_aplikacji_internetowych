@@ -1,13 +1,13 @@
 <?php
+include 'includes/auth.php'; 
 include 'db.php';
-session_start();
 
-if (!isset($_SESSION['user_id'])) {
+if (!$user) {
     header("Location: login.php");
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = $user['id'];
 
 $username = trim($_POST['username']);
 $email = trim($_POST['email']);
@@ -30,9 +30,20 @@ if (!empty($password)) {
 }
 
 if ($stmt->execute()) {
-    $_SESSION['username'] = $username;
+    $user['username'] = $username;
+    $user['email'] = $email;
+    $user['street'] = $street;
+    $user['house_number'] = $house_number;
+    $user['city'] = $city;
+    $user['postal_code'] = $postal_code;
+    $user['phone'] = $phone;
+    if (!empty($password)) {
+        $user['password_hash'] = $password_hash;
+    }
+
     header("Location: profile.php?updated=1");
     exit;
 } else {
-    echo "<div class='container mt-5 text-danger'>❌ Błąd przy aktualizacji danych.</div>";
+    echo "<div class='container mt-5 text-danger'>Błąd przy aktualizacji danych.</div>";
 }
+?>

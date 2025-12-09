@@ -1,21 +1,15 @@
 <?php
-session_start();
+include 'includes/auth.php'; 
 include 'db.php';
 
-if (!isset($_SESSION['user_id'])) {
+if (!$user) {
     header("Location: login.php");
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
-$username = $_SESSION['username'];
+$user_id = $user['id'];
+$username = $user['username'] ?? '';
 
-$sql = "SELECT username, email, street, house_number, city, postal_code, phone, color_preset, created_at 
-        FROM users WHERE id = ?";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("i", $user_id);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
 
 $colorPreset = $user['color_preset'] ?? 'default';
 
@@ -28,6 +22,7 @@ $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $favorites = $stmt->get_result();
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

@@ -1,10 +1,7 @@
 <?php
- session_start();
-if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
-if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
-
-
-include_once ROOT_PATH . '/db.php';
+include_once '../db.php';
+include_once '../includes/auth.php';
+requireLogin();
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo "<div class='container mt-5 text-center'>
@@ -13,7 +10,11 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     include_once ROOT_PATH . '/includes/footer.php';
     exit;
 }
-// dodaj użytkownika
+
+if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
+if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
+
+// dodawanie użytkownika
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
     $username = trim($_POST['username']);
     $password = trim($_POST['password']);
@@ -24,18 +25,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
         $stmt = $conn->prepare("INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)");
         $stmt->bind_param('sss', $username, $hashed, $role);
         $stmt->execute();
+        $stmt->close();
     }
     header("Location: manage_users.php");
     exit;
 }
 
-// usuń użytkownika
+// usuwanie użytkownika
 if (isset($_GET['delete'])) {
     $id = intval($_GET['delete']);
-    if ($id !== $_SESSION['user_id']) { 
+    if ($id !== $_SESSION['user_id']) {
         $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
         $stmt->bind_param('i', $id);
         $stmt->execute();
+        $stmt->close();
     }
     header("Location: manage_users.php");
     exit;
@@ -43,8 +46,6 @@ if (isset($_GET['delete'])) {
 
 $users = $conn->query("SELECT id, username, role FROM users ORDER BY id ASC");
 ?>
-
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>

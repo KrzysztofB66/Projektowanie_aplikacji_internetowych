@@ -1,28 +1,27 @@
 <?php
-include 'includes/header.php';
+include 'includes/auth.php'; 
 include 'db.php';
 
-if (!isset($_SESSION['user_id'])) {
+if (!$user) {
     header("Location: login.php");
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = $user['id'];
 
 // pobierz adres użytkownika
 $stmt = $conn->prepare("SELECT street, house_number, city, postal_code, phone FROM users WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
+$user_address = $stmt->get_result()->fetch_assoc();
 
-if (!$user || empty($user['street']) || empty($user['house_number']) || empty($user['city']) || empty($user['postal_code'])) {
+if (!$user_address || empty($user_address['street']) || empty($user_address['house_number']) || empty($user_address['city']) || empty($user_address['postal_code'])) {
     die("Brak pełnego adresu w profilu użytkownika. Uzupełnij go w ustawieniach profilu.");
 }
 
-// zbuduj adres w formie tekstowej
-$address = "{$user['street']} {$user['house_number']}, {$user['postal_code']} {$user['city']}, tel: {$user['phone']}";
+$address = "{$user_address['street']} {$user_address['house_number']}, {$user_address['postal_code']} {$user_address['city']}, tel: {$user_address['phone']}";
 
-// pobierz elementy koszyka wraz z cenami
+// pobierz elementy koszyka
 $sql = "SELECT c.game_id, c.quantity, g.price 
         FROM cart_items c
         JOIN games g ON c.game_id = g.id
@@ -58,7 +57,7 @@ try {
         $stmt2->execute();
     }
 
-    // zaktualizuj łączną cenę zamówienia
+    // zaktualizuj całkowitą cenę
     $stmt = $conn->prepare("UPDATE orders SET total = ? WHERE id = ?");
     $stmt->bind_param("di", $total, $order_id);
     $stmt->execute();

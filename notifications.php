@@ -1,16 +1,13 @@
 <?php
-session_start();
-if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__));
-if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
+include 'includes/auth.php';   
+include 'db.php';
 
-include ROOT_PATH . '/db.php';
-
-if (!isset($_SESSION['user_id'])) {
+if (!$user) {
     header("Location: " . BASE_URL . "/login.php");
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = $user['id'];
 
 // Oznacz wszystkie jako przeczytane
 if (isset($_GET['mark_read']) && $_GET['mark_read'] === '1') {
@@ -31,11 +28,13 @@ $stmt->execute();
 $total_notifications = $stmt->get_result()->fetch_assoc()['total'];
 $total_pages = ceil($total_notifications / $per_page);
 
+// Pobranie powiadomień
 $stmt = $conn->prepare("SELECT * FROM events WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?");
 $stmt->bind_param("iii", $user_id, $per_page, $offset);
 $stmt->execute();
 $notifications = $stmt->get_result();
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

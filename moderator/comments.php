@@ -1,18 +1,16 @@
 <?php
-session_start();
-if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
-if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
+include '../includes/auth.php'; 
+include  '../db.php';
 
 
-include_once ROOT_PATH . '/db.php';
+requireLogin(); 
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'moderator') {
+if ($user['role'] !== 'moderator') {
     die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator może tu wejść.</div>");
 }
 
-$moderator_id = $_SESSION['user_id'];
+$moderator_id = $user['id'];
 
-// kategorie przypisane do moderatora
 $stmt = $conn->prepare("SELECT category_id FROM moderator_categories WHERE moderator_id = ?");
 $stmt->bind_param("i", $moderator_id);
 $stmt->execute();
@@ -24,24 +22,21 @@ while ($r = $res->fetch_assoc()) {
 
 if (empty($cat_ids)) {
     echo "<div class='container mt-4'>Nie przypisano żadnych kategorii.</div>";
-    include ROOT_PATH . '/includes/footer.php';
+    include __DIR__ . '/../includes/footer.php';
     exit;
 }
 
 $in = implode(',', $cat_ids);
 
-
 $per_page = 5;
 
-// pending
+
 $page_pending = isset($_GET['page_pending']) ? max(1,(int)$_GET['page_pending']) : 1;
 $offset_pending = ($page_pending-1)*$per_page;
 
-// done
 $page_done = isset($_GET['page_done']) ? max(1,(int)$_GET['page_done']) : 1;
 $offset_done = ($page_done-1)*$per_page;
 
-// komentarze pending 
 $sql_pending = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
                 FROM comments c
                 JOIN users u ON c.user_id = u.id
@@ -51,7 +46,6 @@ $sql_pending = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.ti
                 LIMIT $per_page OFFSET $offset_pending";
 $pending_comments = $conn->query($sql_pending);
 
-// liczba komentarzy pending 
 $sql_pending_count = "SELECT COUNT(*) as total
                       FROM comments c
                       JOIN games g ON c.game_id = g.id
@@ -59,7 +53,6 @@ $sql_pending_count = "SELECT COUNT(*) as total
 $total_pending = $conn->query($sql_pending_count)->fetch_assoc()['total'];
 $total_pages_pending = ceil($total_pending / $per_page);
 
-// pobranie komentarzy approved/rejected 
 $sql_done = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
              FROM comments c
              JOIN users u ON c.user_id = u.id
@@ -69,7 +62,6 @@ $sql_done = "SELECT c.id, c.content, c.status, c.created_at, u.username, g.title
              LIMIT $per_page OFFSET $offset_done";
 $done_comments = $conn->query($sql_done);
 
-// liczba komentarzy done 
 $sql_done_count = "SELECT COUNT(*) as total
                    FROM comments c
                    JOIN games g ON c.game_id = g.id
@@ -77,6 +69,7 @@ $sql_done_count = "SELECT COUNT(*) as total
 $total_done = $conn->query($sql_done_count)->fetch_assoc()['total'];
 $total_pages_done = ceil($total_done / $per_page);
 ?>
+
 
 <!DOCTYPE html>
 <html lang="pl">

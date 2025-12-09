@@ -1,13 +1,10 @@
 <?php
-session_start();
+include 'includes/auth.php'; 
 include 'db.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
-}
+requireLogin(); 
 
-$user_id = $_SESSION['user_id'];
+$user_id = $user['id'];
 
 $sql = "SELECT c.id AS cart_id, g.id AS game_id, g.title, g.image, g.price, c.quantity 
         FROM cart_items c
@@ -25,6 +22,7 @@ while ($row = $items->fetch_assoc()) {
     $total_price += $row['row_total'];
     $cart_items[] = $row;
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="pl">

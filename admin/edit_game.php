@@ -1,6 +1,7 @@
 <?php
- session_start();
 include '../db.php';
+include '../includes/auth.php';
+requireLogin();
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     die("<div class='container mt-5 text-warning'>Brak dostępu!</div>");
@@ -42,24 +43,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-
-   $stmt = $conn->prepare("
-    UPDATE games 
-    SET title=?, description=?, genre=?, developer=?, release_date=?, price=?, category_id=?, image=? 
-    WHERE id=?
-");
-$stmt->bind_param(
-    "sssssdssi", 
-    $title,
-    $description,
-    $genre,
-    $developer,
-    $release_date, 
-    $price,        
-    $category_id,  
-    $imagePath,    
-    $id            
-);
+    $stmt = $conn->prepare("
+        UPDATE games 
+        SET title=?, description=?, genre=?, developer=?, release_date=?, price=?, category_id=?, image=? 
+        WHERE id=?
+    ");
+    $stmt->bind_param(
+        "sssssdssi", 
+        $title,
+        $description,
+        $genre,
+        $developer,
+        $release_date, 
+        $price,        
+        $category_id,  
+        $imagePath,    
+        $id            
+    );
 
     $stmt->execute();
     $stmt->close();

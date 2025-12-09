@@ -1,20 +1,18 @@
 <?php
- session_start();
-if (!defined('ROOT_PATH')) {
-    define('ROOT_PATH', realpath(__DIR__ . '/..'));
-}
-if (!defined('BASE_URL')) {
-    define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
-}
+include_once '../db.php';
+include_once '../includes/auth.php';
+requireLogin();
 
-if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin'])) {
-    header('Location: ' . BASE_URL . '/login.php');
-    exit;
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+    die("<div class='container mt-5 text-center'>
+            <div class='alert alert-danger shadow-sm'>Brak dostępu! Tylko administrator ma uprawnienia do tej sekcji.</div>
+         </div>");
 }
 
-include_once ROOT_PATH . '/db.php';
+if (!defined('ROOT_PATH')) define('ROOT_PATH', realpath(__DIR__ . '/..'));
+if (!defined('BASE_URL')) define('BASE_URL', '/Projektowanie_aplikacji_internetowych-1');
 
-// dodawanie zdjęcia
+// dodawanie zdjęcia do slidera
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_slider'])) {
     $gallery_id = (int)$_POST['gallery_id'];
 
@@ -28,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_slider'])) {
     $stmt->close();
 }
 
-// usuwanie zdjęcia
+// usuwanie zdjęcia ze slidera
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_from_slider'])) {
     $gallery_id = (int)$_POST['gallery_id'];
     $stmt = $conn->prepare("DELETE FROM slider WHERE gallery_id = ?");
@@ -36,7 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_from_slider'])
     $stmt->execute();
     $stmt->close();
 
-    // zmiana pozycjii
     $result = $conn->query("SELECT id FROM slider ORDER BY position ASC");
     $new_pos = 1;
     while ($row = $result->fetch_assoc()) {
@@ -45,10 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_from_slider'])
     }
 }
 
+// aktualizacja pozycji
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_position'])) {
     $gallery_id = (int)$_POST['gallery_id'];
-    $new_position = (int)$_POST['position'];
-    if ($new_position < 1) $new_position = 1;
+    $new_position = max(1, (int)$_POST['position']);
 
     $stmt = $conn->prepare("UPDATE slider SET position = ? WHERE gallery_id = ?");
     $stmt->bind_param('ii', $new_position, $gallery_id);
@@ -56,7 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_position'])) {
     $stmt->close();
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['move_direction']) && isset($_POST['gallery_id'])) {
+// przesuwanie w górę / w dół
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['move_direction'], $_POST['gallery_id'])) {
     $gallery_id = (int)$_POST['gallery_id'];
     $direction = $_POST['move_direction'];
 
@@ -93,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['move_direction']) && 
     $stmt->close();
 }
 
+// pobieranie zdjęć z gallery i slider
 $images = $conn->query("
     SELECT g.*, s.position 
     FROM gallery g 
@@ -100,6 +99,7 @@ $images = $conn->query("
     ORDER BY (s.position IS NULL), s.position ASC, g.id ASC
 ");
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

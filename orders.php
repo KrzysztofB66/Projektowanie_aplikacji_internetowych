@@ -1,13 +1,13 @@
 <?php
-session_start();
+include 'includes/auth.php';  
 include 'db.php';
 
-if (!isset($_SESSION['user_id'])) {
+if (!$user) { 
     header("Location: login.php");
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = $user['id'];
 
 $sql = "SELECT o.*, u.username, u.email 
         FROM orders o
@@ -18,6 +18,7 @@ $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $orders = $stmt->get_result();
+
 ?>
 <!DOCTYPE html>
 <html lang="pl">

@@ -1,19 +1,22 @@
 <?php
-session_start();
 include '../db.php';
+include '../includes/auth.php'; 
+requireLogin();
 
-if ($_SESSION['role'] !== 'moderator') {
-    die("Brak dostępu.");
+if ($user['role'] !== 'moderator') {
+    die("Brak dostępu. Tylko moderator ma dostęp do tej strony.");
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $order_id = $_POST['order_id'];
+    $order_id = (int)$_POST['order_id'];
     $status = $_POST['status'];
+
     $stmt = $conn->prepare("UPDATE orders SET status = ? WHERE id = ?");
     $stmt->bind_param("si", $status, $order_id);
     $stmt->execute();
 }
 
+// pobierz wszystkie zamówienia z danymi użytkowników
 $result = $conn->query("
     SELECT o.*, u.username, u.email 
     FROM orders o
@@ -21,13 +24,14 @@ $result = $conn->query("
     ORDER BY o.created_at DESC
 ");
 
-// grupowanie zamówienia według statusu
+// grupowanie zamówień według statusu
 $statuses = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
 $orders_by_status = [];
 while ($row = $result->fetch_assoc()) {
     $orders_by_status[$row['status']][] = $row;
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>

@@ -1,11 +1,13 @@
 <?php
 include '../db.php';
-session_start();
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'moderator') {
-    die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko administrator może tu wejść.</div>");
-}
+include '../includes/auth.php'; 
+requireLogin(); 
 
+if ($user['role'] !== 'moderator') {
+    die("<div class='container mt-5 text-warning'>Brak dostępu! Tylko moderator może tu wejść.</div>");
+}
 ?>
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
