@@ -2,10 +2,10 @@
 # Opis  
 Celem projektu jest stworzenie portalu gier, w którym można kupować gry, komentować je oraz przeglądać. Strona ma umożliwiać proste poruszanie się i wykonywanie podstawowych działań zależnych od poziomu dostępu użytkownika, takich jak gość, użytkownik zalogowany, moderator czy administrator. Portal definiuje zestaw funkcjonalności dla każdej roli: gość może jedynie przeglądać gry i rejestrować konto; użytkownik zalogowany, moderator i administrator mogą składać zamówienia, dodawać gry do koszyka, komentować, dodawać je do ulubionych oraz edytować swoje dane; moderator dodatkowo moderuje komentarze przypisane do kategorii gier oraz zarządza zamówieniami innych użytkowników; administrator zarządza użytkownikami, grami, galerią zdjęć, slajderem oraz posiada pełną kontrolę nad komentarzami.  
 # Użyte technologie.
-- PHP
-- MySQL
-- Java Script
-- Bootstrap     
+- PHP 8.2.12
+- MySQL Ver 15.1 Distrib 10.4.32-MariaDB
+- Java Script ECMAScript 2025
+- Bootstrap 5.3.3
 # Instrukcja uruchomienia:  
 1. Pobierz i zainstaluj xampp control panel.    
 2. Podczas instalacji wybierz minimum moduł Apache i MySQL.   
